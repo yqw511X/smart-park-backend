@@ -41,7 +41,7 @@ public class CodeGenerator {
                             .mapper("mapper")             // Mapper包名
                             .controller("controller")     // Controller包名
                             .pathInfo(Collections.singletonMap(OutputFile.xml,
-                                    PROJECT_PATH + "/ruoyi-cloth/src/main/resources/mapper")); // XML位置
+                                    PROJECT_PATH + "/ruoyi-smartpart/src/main/resources/mapper")); // XML位置
                 })
                 // 策略配置
                 .strategyConfig(builder -> {

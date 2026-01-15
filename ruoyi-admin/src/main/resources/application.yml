@@ -112,7 +112,7 @@ mybatis-plus:
     global-config:
         db-config:
             logic-delete-field: delFlag  # 显式指定逻辑删除字段名（与实体类一致）
-            logic-delete-value: 2        # 逻辑已删除值（必须与数据库字段类型一致）
+            logic-delete-value: 1        # 逻辑已删除值（必须与数据库字段类型一致）
             logic-not-delete-value: 0    # 逻辑未删除值
 
 

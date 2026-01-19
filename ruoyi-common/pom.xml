@@ -150,11 +150,7 @@
             <artifactId>spring-boot-starter-freemarker</artifactId>
         </dependency>
 
-<<<<<<< HEAD
-<!--&lt;!&ndash;&lt;!&ndash;      mybatisplus依赖，需要将原本的注释了，生成之后再改回来&ndash;&gt;&ndash;&gt;-->
-=======
 <!--      mybatisplus依赖，需要将原本的注释了，生成之后再改回来-->
->>>>>>> origin/main
 <!--        <dependency>-->
 <!--            <groupId>com.baomidou</groupId>-->
 <!--            <artifactId>mybatis-plus-boot-starter</artifactId>-->
@@ -174,11 +170,6 @@
             <version>5.8.22</version>
         </dependency>
 
-<<<<<<< HEAD
-    </dependencies>
-
-</project>
-=======
         <!--  mapStruct   -->
         <dependency>
             <groupId>org.mapstruct</groupId>
@@ -195,4 +186,3 @@
     </dependencies>
 
 </project>
->>>>>>> origin/main

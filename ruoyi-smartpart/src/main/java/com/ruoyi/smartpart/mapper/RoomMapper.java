@@ -13,16 +13,4 @@ import com.ruoyi.smartpart.domain.entity.Room;
  */
 public interface RoomMapper extends BaseMapper<Room> {
 
-<<<<<<< HEAD
-
-
-
-
-
-
-
-
-
-=======
->>>>>>> origin/main
 }

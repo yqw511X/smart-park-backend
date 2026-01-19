@@ -75,7 +75,10 @@ public class TestController extends BaseController
         {
             return R.fail("用户ID不能为空");
         }
+<<<<<<< HEAD
 
+=======
+>>>>>>> origin/main
         users.put(user.getUserId(), user);
         return R.ok();
     }

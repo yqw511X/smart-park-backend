@@ -2,6 +2,7 @@ package com.ruoyi.smartpart.service;
 
 import com.ruoyi.smartpart.domain.entity.Building;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.ruoyi.smartpart.domain.query.BuildingCreate;
 
 /**
  * <p>
@@ -12,5 +13,10 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @since 2026-01-15
  */
 public interface BuildingService extends IService<Building> {
-
+    /**
+     * 新增楼宇
+     * @param create 楼宇参数
+     * @return 影响行数
+     */
+    Integer addBuilding(BuildingCreate create);
 }

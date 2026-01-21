@@ -217,6 +217,23 @@ public class SysUserServiceImpl implements ISysUserService
     }
 
     /**
+     * 校验身份证是否唯一
+     *
+     * @param user 用户信息
+     * @return
+     */
+    @Override
+    public boolean checkIdNumUnique(SysUser user) {
+        Long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
+        SysUser info = userMapper.checkIdnumUnique(user.getIdNum());
+        if (StringUtils.isNotNull(info) && info.getUserId().longValue() != userId.longValue())
+        {
+            return UserConstants.NOT_UNIQUE;
+        }
+        return UserConstants.UNIQUE;
+    }
+
+    /**
      * 校验用户是否允许操作
      * 
      * @param user 用户信息
@@ -278,7 +295,25 @@ public class SysUserServiceImpl implements ISysUserService
     @Override
     public boolean registerUser(SysUser user)
     {
-        return userMapper.insertUser(user) > 0;
+
+        //插入到角色表中，然后注意一下这个new Long[]{2L}，2L代表的含义是2是xx角色的id，L是Long长整型，这个样子是写死的，比如说：2是房东角色
+        //的id，那么这种做法插入都是房东的角色，所有注册的权限是房东角色权限。房东的权限可以在admin用户下分配（这里不细说）
+        if (user.getRoleId().equals(3L)){
+            System.out.println("租客");
+            Boolean total = userMapper.insertUser(user) > 0;
+            //插入角色
+            insertUserRole(userMapper.selectUserByUserName(user.getUserName()).getUserId(),new Long[]{3L});
+            return total;
+//        return userMapper.insertUser(user) > 0;
+        }else {
+            System.out.println("维修工");
+            Boolean total = userMapper.insertUser(user) > 0;
+            //插入角色，100是我的租客角色id
+            insertUserRole(userMapper.selectUserByUserName(user.getUserName()).getUserId(),new Long[]{4L});
+            return total;
+        }
+
+
     }
 
     /**

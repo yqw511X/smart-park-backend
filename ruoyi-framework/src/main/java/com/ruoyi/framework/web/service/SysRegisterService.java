@@ -1,5 +1,8 @@
 package com.ruoyi.framework.web.service;
 
+import com.ruoyi.common.utils.IdCardUtils;
+import com.ruoyi.system.domain.SysUserRole;
+import com.ruoyi.system.service.ISysRoleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import com.ruoyi.common.constant.CacheConstants;
@@ -35,15 +38,26 @@ public class SysRegisterService
     @Autowired
     private RedisCache redisCache;
 
+
+    @Autowired
+    private ISysRoleService roleService;
     /**
      * 注册
      */
     public String register(RegisterBody registerBody)
     {
-        String msg = "", username = registerBody.getUsername(), password = registerBody.getPassword();
+
+        String msg = "", username = registerBody.getUsername(), password = registerBody.getPassword()
+                ,idNum=registerBody.getIdNum(),phoennumber=registerBody.getPhonenumber();
+        Long roleId = registerBody.getRoleId();
+        String nickname = registerBody.getNickname();
+        String passwords = registerBody.getPasswords();
         SysUser sysUser = new SysUser();
         sysUser.setUserName(username);
 
+
+
+        System.out.println(roleId);
         // 验证码开关
         boolean captchaEnabled = configService.selectCaptchaEnabled();
         if (captchaEnabled)
@@ -72,12 +86,37 @@ public class SysRegisterService
         else if (!userService.checkUserNameUnique(sysUser))
         {
             msg = "保存用户'" + username + "'失败，注册账号已存在";
+        }else if (!IdCardUtils.isValidIdCard(idNum))
+        {
+            msg = "保存用户'" + username + "'身份证号码格式不正确";
+        }
+        else if (!userService.checkIdNumUnique(sysUser))
+        {
+            msg = "保存用户'" + username + "'失败，身份证已存在";
+        } else if (!roleId.equals(3L) && !roleId.equals(4L))
+        {
+            msg = "保存用户'" + username + "'不存在该身份";
+        }else if (!password.equals(passwords))
+        {
+            msg = "保存用户'" + username + "'二次密码不相同";
         }
         else
         {
             sysUser.setNickName(username);
             sysUser.setPassword(SecurityUtils.encryptPassword(password));
+
+            sysUser.setIdNum(idNum);
+            sysUser.setPhonenumber(phoennumber);
+            sysUser.setRoleId(roleId);
+            sysUser.setNickName(nickname);
+
+
             boolean regFlag = userService.registerUser(sysUser);
+
+
+
+
+
             if (!regFlag)
             {
                 msg = "注册失败,请联系系统管理人员";

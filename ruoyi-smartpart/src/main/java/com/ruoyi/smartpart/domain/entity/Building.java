@@ -1,9 +1,6 @@
 package com.ruoyi.smartpart.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
@@ -13,6 +10,7 @@ import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * <p>
@@ -57,29 +55,29 @@ public class Building implements Serializable {
      * 创建人
      */
     @ApiModelProperty("创建人")
-    @TableField("create_by")
+    @TableField(fill = FieldFill.INSERT)
     private String createBy;
 
     /**
      * 创建时间
      */
     @ApiModelProperty("创建时间")
-    @TableField("create_time")
-    private LocalDateTime createTime;
+    @TableField(fill = FieldFill.INSERT)
+    private Date createTime;
 
     /**
      * 更新人
      */
     @ApiModelProperty("更新人")
-    @TableField("update_by")
+    @TableField(fill = FieldFill.UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @ApiModelProperty("更新时间")
-    @TableField("update_time")
-    private LocalDateTime updateTime;
+    @TableField(fill = FieldFill.UPDATE)
+    private Date updateTime;
 
     /**
      * 备注

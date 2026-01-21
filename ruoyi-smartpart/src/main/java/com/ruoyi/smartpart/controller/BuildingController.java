@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Building;
 import com.ruoyi.smartpart.domain.query.BuildingCreate;
+import com.ruoyi.smartpart.domain.query.BuildingUpdate;
 import com.ruoyi.smartpart.domain.vo.BuildingListVo;
 import com.ruoyi.smartpart.service.BuildingService;
 import com.ruoyi.smartpart.utils.BaseController;
@@ -43,5 +44,11 @@ public class BuildingController extends BaseController {
         //分页对象
         Page<Building> page = buildingService.page(new Page<>(pageParam.getPageNum(), pageParam.getPageSize()), lqw);
         return PageDTO.of(page, BuildingListVo.class);
+    }
+
+    @PutMapping
+    @ApiOperation("修改楼宇")
+    public Result update(@RequestBody BuildingUpdate update){
+        return toResult(buildingService.updateBuilding(update));
     }
 }

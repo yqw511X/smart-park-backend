@@ -1,7 +1,11 @@
 package com.ruoyi.smartpart.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.smartpart.domain.entity.Contract;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.ruoyi.smartpart.domain.query.ContractQuery;
+import com.ruoyi.smartpart.domain.vo.Contract.ContractListVo;
+import com.ruoyi.smartpart.utils.PageParam;
 
 /**
  * <p>
@@ -12,5 +16,14 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @since 2026-01-15
  */
 public interface ContractService extends IService<Contract> {
+
+    /**
+     *    分页查询  资产仓库详情
+     * @param pageParam  分页条件
+     * @param contractQuery 检索条件
+     * @return
+     */
+    Page<ContractListVo> getPageLists(PageParam pageParam, ContractQuery contractQuery);
+
 
 }

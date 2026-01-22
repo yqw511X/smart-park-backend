@@ -1,309 +1,244 @@
 package com.ruoyi.smartpart.domain.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import lombok.ToString;
+import lombok.experimental.Accessors;
 
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+/**
+ * <p>
+ * 合同
+ * </p>
+ *
+ * @author 345项目团队
+ * @since 2026-01-15
+ */
 @Data
-public class Contract {
+@ToString
+@TableName("contract")
+@Accessors(chain = true)
+@ApiModel(value = "Contract对象", description = "合同")
+public class Contract implements Serializable {
 
-  private long contractId;
-  private long tenantId;
-  private long roomId;
+  private static final long serialVersionUID = 1L;
+
+  /**
+   * 合同id
+   */
+  @ApiModelProperty("合同id")
+  @TableId(value = "contract_id", type = IdType.AUTO)
+  private Long contractId;
+
+  /**
+   * 租户id
+   */
+  @TableField("tenant_id")
+  @ApiModelProperty("租户id")
+  private Long tenantId;
+
+  /**
+   * 房间id
+   */
+  @TableField("room_id")
+  @ApiModelProperty("房间id")
+  private Long roomId;
+
+  /**
+   * 合同名称
+   */
+  @ApiModelProperty("合同名称")
+  @TableField("contract_name")
   private String contractName;
+
+  /**
+   * 合同编号
+   */
+  @ApiModelProperty("合同编号")
+  @TableField("contract_num")
   private String contractNum;
+
+  /**
+   * 状态（0待签订，1执行中，2已完成）
+   */
+  @TableField("status")
+  @ApiModelProperty("状态（0待签订，1执行中，2已完成）")
   private String status;
+
+  /**
+   * 租金类型
+   */
+  @ApiModelProperty("租金类型")
+  @TableField("tenant_type")
   private String tenantType;
-  private double tenantUnitPrice;
-  private double tenantMoney;
+
+  /**
+   * 租金
+   */
+  @ApiModelProperty("租金")
+  @TableField("tenant_money")
+  private Double tenantMoney;
+
+  /**
+   * 租金收租方法（0固定资金，1按日收）
+   */
+  @TableField("tenant_method")
+  @ApiModelProperty("租金收租方法（0固定资金，1按日收）")
   private String tenantMethod;
+
+
+  /**
+   * 租金类型
+   */
+  @ApiModelProperty("租金单价")
+  @TableField("tenant_Uint_price")
+  private String tenantUintPrice;
+
+  /**
+   * 租金
+   */
+  @ApiModelProperty("管理费单价")
+  @TableField("manageUintPrice")
+  private Double manageUintPrice;
+
+
+  /**
+   * 管理费类型
+   */
+  @ApiModelProperty("管理费类型")
+  @TableField("manage_money_type")
   private String manageMoneyType;
-  private double manageUintPrice;
-  private double manageMoney;
+
+  /**
+   * 管理费
+   */
+  @ApiModelProperty("管理费")
+  @TableField("manage_money")
+  private Double manageMoney;
+
+  /**
+   * 管理费收取方法（0固定管理费，1按日收）
+   */
+  @TableField("manage_method")
+  @ApiModelProperty("管理费收取方法（0固定管理费，1按日收）")
   private String manageMethod;
-  private double mortgagePay;
-  private long mortgageMonth;
-  private java.sql.Timestamp overTime;
-  private java.sql.Timestamp startTime;
+
+  /**
+   * 当次抵押支付
+   */
+  @ApiModelProperty("当次抵押支付")
+  @TableField("mortgage_pay")
+  private Double mortgagePay;
+
+  /**
+   * 抵押月数
+   */
+  @ApiModelProperty("抵押月数")
+  @TableField("mortgage_month")
+  private Integer mortgageMonth;
+
+  /**
+   * 结束时间
+   */
+  @TableField("over_time")
+  @ApiModelProperty("结束时间")
+  private LocalDateTime overTime;
+
+  /**
+   * 开始时间
+   */
+  @ApiModelProperty("开始时间")
+  @TableField("start_time")
+  private LocalDateTime startTime;
+
+  /**
+   * 合同版本
+   */
+  @ApiModelProperty("合同版本")
+  @TableField("version_num")
   private String versionNum;
-  private double dailyRent;
-  private double monthRent;
-  private double dailyFee;
-  private double monthFee;
-  private java.sql.Timestamp dateSign;
+
+  /**
+   * 日租金
+   */
+  @ApiModelProperty("日租金")
+  @TableField("daily_rent")
+  private Double dailyRent;
+
+  /**
+   * 月租金
+   */
+  @ApiModelProperty("月租金")
+  @TableField("month_rent")
+  private Double monthRent;
+
+  /**
+   * 日管理费
+   */
+  @TableField("daily_fee")
+  @ApiModelProperty("日管理费")
+  private Double dailyFee;
+
+  /**
+   * 月管理费
+   */
+  @TableField("month_fee")
+  @ApiModelProperty("月管理费")
+  private Double monthFee;
+
+  /**
+   * 签订日期
+   */
+  @TableField("date_sign")
+  @ApiModelProperty("签订日期")
+  private LocalDateTime dateSign;
+
+  /**
+   * 创建人
+   */
+  @ApiModelProperty("创建人")
+  @TableField("create_by")
   private String createBy;
-  private java.sql.Timestamp createTime;
+
+  /**
+   * 创建时间
+   */
+  @ApiModelProperty("创建时间")
+  @TableField("create_time")
+  private LocalDateTime createTime;
+
+  /**
+   * 更新人
+   */
+  @ApiModelProperty("更新人")
+  @TableField("update_by")
   private String updateBy;
-  private java.sql.Timestamp updateTime;
+
+  /**
+   * 更新时间
+   */
+  @ApiModelProperty("更新时间")
+  @TableField("update_time")
+  private LocalDateTime updateTime;
+
+  /**
+   * 备注
+   */
+  @TableField("remark")
+  @ApiModelProperty("备注")
   private String remark;
-  private long delFlag;
 
-
-  public long getContractId() {
-    return contractId;
-  }
-
-  public void setContractId(long contractId) {
-    this.contractId = contractId;
-  }
-
-
-  public long getTenantId() {
-    return tenantId;
-  }
-
-  public void setTenantId(long tenantId) {
-    this.tenantId = tenantId;
-  }
-
-
-  public long getRoomId() {
-    return roomId;
-  }
-
-  public void setRoomId(long roomId) {
-    this.roomId = roomId;
-  }
-
-
-  public String getContractName() {
-    return contractName;
-  }
-
-  public void setContractName(String contractName) {
-    this.contractName = contractName;
-  }
-
-
-  public String getContractNum() {
-    return contractNum;
-  }
-
-  public void setContractNum(String contractNum) {
-    this.contractNum = contractNum;
-  }
-
-
-  public String getStatus() {
-    return status;
-  }
-
-  public void setStatus(String status) {
-    this.status = status;
-  }
-
-
-  public String getTenantType() {
-    return tenantType;
-  }
-
-  public void setTenantType(String tenantType) {
-    this.tenantType = tenantType;
-  }
-
-
-  public double getTenantUnitPrice() {
-    return tenantUnitPrice;
-  }
-
-  public void setTenantUnitPrice(double tenantUnitPrice) {
-    this.tenantUnitPrice = tenantUnitPrice;
-  }
-
-
-  public double getTenantMoney() {
-    return tenantMoney;
-  }
-
-  public void setTenantMoney(double tenantMoney) {
-    this.tenantMoney = tenantMoney;
-  }
-
-
-  public String getTenantMethod() {
-    return tenantMethod;
-  }
-
-  public void setTenantMethod(String tenantMethod) {
-    this.tenantMethod = tenantMethod;
-  }
-
-
-  public String getManageMoneyType() {
-    return manageMoneyType;
-  }
-
-  public void setManageMoneyType(String manageMoneyType) {
-    this.manageMoneyType = manageMoneyType;
-  }
-
-
-  public double getManageUintPrice() {
-    return manageUintPrice;
-  }
-
-  public void setManageUintPrice(double manageUintPrice) {
-    this.manageUintPrice = manageUintPrice;
-  }
-
-
-  public double getManageMoney() {
-    return manageMoney;
-  }
-
-  public void setManageMoney(double manageMoney) {
-    this.manageMoney = manageMoney;
-  }
-
-
-  public String getManageMethod() {
-    return manageMethod;
-  }
-
-  public void setManageMethod(String manageMethod) {
-    this.manageMethod = manageMethod;
-  }
-
-
-  public double getMortgagePay() {
-    return mortgagePay;
-  }
-
-  public void setMortgagePay(double mortgagePay) {
-    this.mortgagePay = mortgagePay;
-  }
-
-
-  public long getMortgageMonth() {
-    return mortgageMonth;
-  }
-
-  public void setMortgageMonth(long mortgageMonth) {
-    this.mortgageMonth = mortgageMonth;
-  }
-
-
-  public java.sql.Timestamp getOverTime() {
-    return overTime;
-  }
-
-  public void setOverTime(java.sql.Timestamp overTime) {
-    this.overTime = overTime;
-  }
-
-
-  public java.sql.Timestamp getStartTime() {
-    return startTime;
-  }
-
-  public void setStartTime(java.sql.Timestamp startTime) {
-    this.startTime = startTime;
-  }
-
-
-  public String getVersionNum() {
-    return versionNum;
-  }
-
-  public void setVersionNum(String versionNum) {
-    this.versionNum = versionNum;
-  }
-
-
-  public double getDailyRent() {
-    return dailyRent;
-  }
-
-  public void setDailyRent(double dailyRent) {
-    this.dailyRent = dailyRent;
-  }
-
-
-  public double getMonthRent() {
-    return monthRent;
-  }
-
-  public void setMonthRent(double monthRent) {
-    this.monthRent = monthRent;
-  }
-
-
-  public double getDailyFee() {
-    return dailyFee;
-  }
-
-  public void setDailyFee(double dailyFee) {
-    this.dailyFee = dailyFee;
-  }
-
-
-  public double getMonthFee() {
-    return monthFee;
-  }
-
-  public void setMonthFee(double monthFee) {
-    this.monthFee = monthFee;
-  }
-
-
-  public java.sql.Timestamp getDateSign() {
-    return dateSign;
-  }
-
-  public void setDateSign(java.sql.Timestamp dateSign) {
-    this.dateSign = dateSign;
-  }
-
-
-  public String getCreateBy() {
-    return createBy;
-  }
-
-  public void setCreateBy(String createBy) {
-    this.createBy = createBy;
-  }
-
-
-  public java.sql.Timestamp getCreateTime() {
-    return createTime;
-  }
-
-  public void setCreateTime(java.sql.Timestamp createTime) {
-    this.createTime = createTime;
-  }
-
-
-  public String getUpdateBy() {
-    return updateBy;
-  }
-
-  public void setUpdateBy(String updateBy) {
-    this.updateBy = updateBy;
-  }
-
-
-  public java.sql.Timestamp getUpdateTime() {
-    return updateTime;
-  }
-
-  public void setUpdateTime(java.sql.Timestamp updateTime) {
-    this.updateTime = updateTime;
-  }
-
-
-  public String getRemark() {
-    return remark;
-  }
-
-  public void setRemark(String remark) {
-    this.remark = remark;
-  }
-
-
-  public long getDelFlag() {
-    return delFlag;
-  }
-
-  public void setDelFlag(long delFlag) {
-    this.delFlag = delFlag;
-  }
-
+  /**
+   * 逻辑删除（0-未删，1-已删）
+   */
+  @TableField("del_flag")
+  @ApiModelProperty("逻辑删除（0-未删，1-已删）")
+  private Boolean delFlag;
 }

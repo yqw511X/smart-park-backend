@@ -1,7 +1,12 @@
 package com.ruoyi.smartpart.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.smartpart.domain.entity.Contract;
+import com.ruoyi.smartpart.domain.vo.Contract.ContractListVo;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * <p>
@@ -12,5 +17,15 @@ import com.ruoyi.smartpart.domain.entity.Contract;
  * @since 2026-01-15
  */
 public interface ContractMapper extends BaseMapper<Contract> {
+
+    /**
+     * 分页查询 仓库信息
+     * @return
+     *
+     */
+    Page<ContractListVo> getPageLists(@Param("page")Page<ContractListVo> page,
+                                      @Param(Constants.WRAPPER) Wrapper<Contract> wrapper);
+
+
 
 }

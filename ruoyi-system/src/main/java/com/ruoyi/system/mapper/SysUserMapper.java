@@ -44,6 +44,13 @@ public interface SysUserMapper
     public SysUser selectUserByUserName(String userName);
 
     /**
+     * 通过用户姓名查询用户
+     *
+     * @param nickName 用户姓名
+     * @return 用户对象信息
+     */
+    public SysUser selectUserByNickName(String nickName);
+    /**
      * 通过用户ID查询用户
      * 
      * @param userId 用户ID

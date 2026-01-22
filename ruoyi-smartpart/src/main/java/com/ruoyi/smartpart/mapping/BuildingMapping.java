@@ -1,8 +1,8 @@
 package com.ruoyi.smartpart.mapping;
 
 import com.ruoyi.smartpart.domain.entity.Building;
-import com.ruoyi.smartpart.domain.query.BuildingCreate;
-import com.ruoyi.smartpart.domain.query.BuildingUpdate;
+import com.ruoyi.smartpart.domain.query.Building.BuildingCreate;
+import com.ruoyi.smartpart.domain.query.Building.BuildingUpdate;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 

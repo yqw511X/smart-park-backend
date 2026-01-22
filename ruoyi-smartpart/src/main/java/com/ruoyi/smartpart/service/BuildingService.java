@@ -2,8 +2,10 @@ package com.ruoyi.smartpart.service;
 
 import com.ruoyi.smartpart.domain.entity.Building;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.ruoyi.smartpart.domain.query.BuildingCreate;
-import com.ruoyi.smartpart.domain.query.BuildingUpdate;
+import com.ruoyi.smartpart.domain.query.Building.BuildingCreate;
+import com.ruoyi.smartpart.domain.query.Building.BuildingUpdate;
+
+import java.util.List;
 
 /**
  * <p>
@@ -27,4 +29,11 @@ public interface BuildingService extends IService<Building> {
      * @return 影响行数
      */
     Integer updateBuilding(BuildingUpdate update);
+
+    /**
+     * 删除楼宇
+     * @param buildIds 楼宇id
+     * @return 影响行数
+     */
+    Integer deleteBuilding(List<Long> buildIds);
 }

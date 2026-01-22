@@ -99,7 +99,7 @@ public class BaseController
      * @param rows 影响行数
      * @return 操作结果
      */
-    protected Result toResult(int rows)
+    protected Result<Void> toResult(int rows)
     {
         return rows > 0 ? Result.success(null) : Result.fail("操作失败");
     }
@@ -110,7 +110,7 @@ public class BaseController
      * @param result 结果
      * @return 操作结果
      */
-    protected Result toResult(boolean result)
+    protected Result<Void> toResult(boolean result)
     {
         return result ? Result.success(null) : Result.fail("操作失败");
     }

@@ -1,0 +1,28 @@
+package com.ruoyi.smartpart.mapping;
+
+import com.ruoyi.smartpart.domain.entity.Building;
+import com.ruoyi.smartpart.domain.entity.Floor;
+import com.ruoyi.smartpart.domain.query.Building.BuildingCreate;
+import com.ruoyi.smartpart.domain.query.Building.BuildingUpdate;
+import com.ruoyi.smartpart.domain.query.floor.FloorCreate;
+import com.ruoyi.smartpart.domain.query.floor.FloorUpdate;
+import com.ruoyi.smartpart.domain.vo.Floor.FloorListVo;
+import org.mapstruct.Mapper;
+import org.mapstruct.factory.Mappers;
+
+import java.util.List;
+
+@Mapper
+public interface FloorMapping {
+
+    FloorMapping INSTANCE = Mappers.getMapper(FloorMapping.class);
+
+    //转列表
+    List<FloorListVo> toListVo(List<Floor> floors);
+
+    //转实体
+    Floor toEntity(FloorCreate create);
+
+    //转实体
+    Floor toEntity(FloorUpdate update);
+}

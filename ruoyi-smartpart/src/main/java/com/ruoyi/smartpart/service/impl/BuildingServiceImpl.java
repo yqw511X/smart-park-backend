@@ -5,16 +5,17 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Building;
-import com.ruoyi.smartpart.domain.query.BuildingCreate;
-import com.ruoyi.smartpart.domain.query.BuildingUpdate;
+import com.ruoyi.smartpart.domain.query.Building.BuildingCreate;
+import com.ruoyi.smartpart.domain.query.Building.BuildingUpdate;
 import com.ruoyi.smartpart.mapper.BuildingMapper;
 import com.ruoyi.smartpart.mapping.BuildingMapping;
 import com.ruoyi.smartpart.service.BuildingService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -59,5 +60,12 @@ public class BuildingServiceImpl extends ServiceImpl<BuildingMapper, Building> i
         //更新
         Building entity = BuildingMapping.INSTANCE.toEntity(update);
         return buildingMapper.updateById(entity);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public Integer deleteBuilding(List<Long> buildIds) {
+        //TODO: WJ_删除校验 事务
+        return buildingMapper.deleteBatchIds(buildIds);
     }
 }

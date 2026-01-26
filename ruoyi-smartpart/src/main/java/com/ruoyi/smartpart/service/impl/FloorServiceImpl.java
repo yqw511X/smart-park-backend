@@ -7,6 +7,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Floor;
 import com.ruoyi.smartpart.domain.query.floor.FloorCreate;
 import com.ruoyi.smartpart.domain.query.floor.FloorUpdate;
+import com.ruoyi.smartpart.domain.vo.Floor.FloorDetailVo;
 import com.ruoyi.smartpart.mapper.FloorMapper;
 import com.ruoyi.smartpart.mapping.FloorMapping;
 import com.ruoyi.smartpart.service.FloorService;
@@ -62,6 +63,13 @@ public class FloorServiceImpl extends ServiceImpl<FloorMapper, Floor> implements
     public Integer deleteFloor(List<Long> floorIds) {
         //TODO：WJ_删除校验
         return floorMapper.deleteBatchIds(floorIds);
+    }
+
+    @Override
+    public FloorDetailVo getFloorDetail(Long floorId) {
+        LambdaQueryWrapper<Floor> lqw = Wrappers.lambdaQuery();
+        lqw.eq(Floor::getFloorId, floorId);
+        return FloorMapping.INSTANCE.toDetail(floorMapper.selectOne(lqw));
     }
 
 }

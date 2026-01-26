@@ -3,6 +3,7 @@ package com.ruoyi.smartpart.mapping;
 import com.ruoyi.smartpart.domain.entity.Building;
 import com.ruoyi.smartpart.domain.query.Building.BuildingCreate;
 import com.ruoyi.smartpart.domain.query.Building.BuildingUpdate;
+import com.ruoyi.smartpart.domain.vo.Building.BuildingDetailVo;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
@@ -16,4 +17,7 @@ public interface BuildingMapping {
 
     //转实体
     Building toEntity(BuildingUpdate update);
+
+    //转详情
+    BuildingDetailVo toDetail(Building building);
 }

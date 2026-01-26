@@ -7,6 +7,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Building;
 import com.ruoyi.smartpart.domain.query.Building.BuildingCreate;
 import com.ruoyi.smartpart.domain.query.Building.BuildingUpdate;
+import com.ruoyi.smartpart.domain.vo.Building.BuildingDetailVo;
 import com.ruoyi.smartpart.mapper.BuildingMapper;
 import com.ruoyi.smartpart.mapping.BuildingMapping;
 import com.ruoyi.smartpart.service.BuildingService;
@@ -67,5 +68,12 @@ public class BuildingServiceImpl extends ServiceImpl<BuildingMapper, Building> i
     public Integer deleteBuilding(List<Long> buildIds) {
         //TODO: WJ_删除校验 事务
         return buildingMapper.deleteBatchIds(buildIds);
+    }
+
+    @Override
+    public BuildingDetailVo getDetail(Long buildId) {
+        LambdaQueryWrapper<Building> lqw = Wrappers.lambdaQuery();
+        lqw.eq(Building::getBuildingId, buildId);
+        return BuildingMapping.INSTANCE.toDetail(buildingMapper.selectOne(lqw));
     }
 }

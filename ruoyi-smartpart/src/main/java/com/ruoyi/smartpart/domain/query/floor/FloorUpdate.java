@@ -19,7 +19,7 @@ public class FloorUpdate {
     private Long floorId;
 
     @ApiModelProperty("楼宇id")
-    @NotNull(message = "楼宇id不能为空")
+    @NotNull(message = "楼宇id不能为空(判断楼层是否重复)")
     private Long buildingId;
 
     @ApiModelProperty("楼层")

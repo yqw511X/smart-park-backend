@@ -6,6 +6,7 @@ import com.ruoyi.smartpart.domain.query.Building.BuildingCreate;
 import com.ruoyi.smartpart.domain.query.Building.BuildingUpdate;
 import com.ruoyi.smartpart.domain.query.floor.FloorCreate;
 import com.ruoyi.smartpart.domain.query.floor.FloorUpdate;
+import com.ruoyi.smartpart.domain.vo.Floor.FloorDetailVo;
 import com.ruoyi.smartpart.domain.vo.Floor.FloorListVo;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
@@ -25,4 +26,7 @@ public interface FloorMapping {
 
     //转实体
     Floor toEntity(FloorUpdate update);
+
+    //转详情
+    FloorDetailVo toDetail(Floor floor);
 }

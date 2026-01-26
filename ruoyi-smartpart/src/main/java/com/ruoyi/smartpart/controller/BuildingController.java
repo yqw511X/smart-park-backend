@@ -3,10 +3,12 @@ package com.ruoyi.smartpart.controller;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ruoyi.common.utils.DictUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Building;
 import com.ruoyi.smartpart.domain.query.Building.BuildingCreate;
 import com.ruoyi.smartpart.domain.query.Building.BuildingUpdate;
+import com.ruoyi.smartpart.domain.vo.Building.BuildingDetailVo;
 import com.ruoyi.smartpart.domain.vo.Building.BuildingListVo;
 import com.ruoyi.smartpart.service.BuildingService;
 import com.ruoyi.smartpart.utils.BaseController;
@@ -59,4 +61,11 @@ public class BuildingController extends BaseController {
     public Result<Void> delete(@PathVariable List<Long> buildIds){
         return toResult(buildingService.deleteBuilding(buildIds));
     }
+
+    @GetMapping("/{buildId}")
+    @ApiOperation("查询楼宇详情")
+    public Result<BuildingDetailVo> detail(@PathVariable Long buildId){
+        return Result.success(buildingService.getDetail(buildId));
+    }
+
 }

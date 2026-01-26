@@ -4,6 +4,7 @@ import com.ruoyi.smartpart.domain.entity.Floor;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.ruoyi.smartpart.domain.query.floor.FloorCreate;
 import com.ruoyi.smartpart.domain.query.floor.FloorUpdate;
+import com.ruoyi.smartpart.domain.vo.Floor.FloorDetailVo;
 import io.swagger.models.auth.In;
 
 import java.util.List;
@@ -38,5 +39,12 @@ public interface FloorService extends IService<Floor> {
      * @return 影响行数
      */
     Integer deleteFloor(List<Long> floorIds);
+
+    /**
+     * 查询楼层详情
+     * @param floorId 楼层Id
+     * @return 影响行数
+     */
+    FloorDetailVo getFloorDetail(Long floorId);
 
 }

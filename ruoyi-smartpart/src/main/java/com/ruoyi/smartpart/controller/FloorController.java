@@ -2,12 +2,15 @@ package com.ruoyi.smartpart.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.ruoyi.common.core.domain.R;
 import com.ruoyi.smartpart.domain.entity.Floor;
 import com.ruoyi.smartpart.domain.query.floor.FloorCreate;
 import com.ruoyi.smartpart.domain.query.floor.FloorUpdate;
+import com.ruoyi.smartpart.domain.vo.Floor.FloorDetailVo;
 import com.ruoyi.smartpart.domain.vo.Floor.FloorListVo;
 import com.ruoyi.smartpart.mapping.FloorMapping;
 import com.ruoyi.smartpart.service.FloorService;
+import com.ruoyi.smartpart.service.RoomService;
 import com.ruoyi.smartpart.utils.BaseController;
 import com.ruoyi.smartpart.utils.PageDTO;
 import com.ruoyi.smartpart.utils.Result;
@@ -51,5 +54,11 @@ public class FloorController extends BaseController {
     @DeleteMapping("/{floorIds}")
     public Result<Void> removeFloor(@PathVariable List<Long> floorIds){
         return toResult(floorService.deleteFloor(floorIds));
+    }
+
+    @ApiOperation("查询楼层详情")
+    @GetMapping("/detail/{floorId}")
+    public Result<FloorDetailVo> getFloorDetail(@PathVariable Long floorId){
+        return Result.success(floorService.getFloorDetail(floorId));
     }
 }

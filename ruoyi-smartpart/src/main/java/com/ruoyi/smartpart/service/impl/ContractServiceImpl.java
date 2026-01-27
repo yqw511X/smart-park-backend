@@ -3,18 +3,20 @@ package com.ruoyi.smartpart.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Contract;
-import com.ruoyi.smartpart.domain.query.ContractQuery;
+import com.ruoyi.smartpart.domain.query.Contract.ContractInsertQuery;
+import com.ruoyi.smartpart.domain.query.Contract.ContractQuery;
+import com.ruoyi.smartpart.domain.query.Contract.ContractUpdataQuery;
+import com.ruoyi.smartpart.domain.vo.Contract.ContractInsertVo;
 import com.ruoyi.smartpart.domain.vo.Contract.ContractListVo;
 import com.ruoyi.smartpart.mapper.ContractMapper;
+import com.ruoyi.smartpart.mapping.ContractMapping;
 import com.ruoyi.smartpart.service.ContractService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.ruoyi.smartpart.utils.PageParam;
 import com.ruoyi.system.mapper.SysUserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.provisioning.UserDetailsManager;
 import org.springframework.stereotype.Service;
 
 /**
@@ -68,6 +70,50 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
 
     }
 
+
+
+    /**
+     *        新增  合同
+     * @param contractInsertQuery
+     * @return
+     */
+    @Override
+    public int insert(ContractInsertQuery contractInsertQuery) {
+
+        Contract contract = ContractMapping.INSTANCE.toInsert(contractInsertQuery);
+
+
+        contract.setStatus("0");
+        contract.setVersionNum("0");
+
+        return contractMapper.insert(contract);
+
+
+
+
+
+
+
+
+    }
+
+    /**
+     *
+     *  修改 合同
+     *
+     *
+     * @param contractUpdataQuery
+     * @return
+     */
+    @Override
+    public int updata(ContractUpdataQuery contractUpdataQuery) {
+        Contract updata = ContractMapping.INSTANCE.toUpdata(contractUpdataQuery);
+
+        updata.setStatus("0");
+        updata.setVersionNum("0");
+
+        return contractMapper.updateById(updata);
+    }
 
 
 }

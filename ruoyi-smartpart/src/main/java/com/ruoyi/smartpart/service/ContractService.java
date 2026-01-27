@@ -3,7 +3,9 @@ package com.ruoyi.smartpart.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.smartpart.domain.entity.Contract;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.ruoyi.smartpart.domain.query.ContractQuery;
+import com.ruoyi.smartpart.domain.query.Contract.ContractInsertQuery;
+import com.ruoyi.smartpart.domain.query.Contract.ContractQuery;
+import com.ruoyi.smartpart.domain.query.Contract.ContractUpdataQuery;
 import com.ruoyi.smartpart.domain.vo.Contract.ContractListVo;
 import com.ruoyi.smartpart.utils.PageParam;
 
@@ -25,5 +27,8 @@ public interface ContractService extends IService<Contract> {
      */
     Page<ContractListVo> getPageLists(PageParam pageParam, ContractQuery contractQuery);
 
+  int insert(ContractInsertQuery contractInsertQuery);
+
+  int updata(ContractUpdataQuery contractUpdataQuery);
 
 }

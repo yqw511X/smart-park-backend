@@ -98,15 +98,15 @@ public class Contract implements Serializable {
    * 租金类型
    */
   @ApiModelProperty("租金单价")
-  @TableField("tenant_Uint_price")
-  private String tenantUintPrice;
+  @TableField("tenant_unit_price")
+  private Double tenantUnitPrice;
 
   /**
    * 租金
    */
   @ApiModelProperty("管理费单价")
-  @TableField("manageUintPrice")
-  private Double manageUintPrice;
+  @TableField("manage_unit_price")
+  private Double manageUnitPrice;
 
 
   /**

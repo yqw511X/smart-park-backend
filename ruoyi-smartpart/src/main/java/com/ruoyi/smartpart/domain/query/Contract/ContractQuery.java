@@ -1,12 +1,8 @@
-package com.ruoyi.smartpart.domain.query;
+package com.ruoyi.smartpart.domain.query.Contract;
 
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-
-import java.time.LocalDateTime;
 
 /**
  * <p>

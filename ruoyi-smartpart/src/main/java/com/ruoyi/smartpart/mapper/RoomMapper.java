@@ -1,16 +1,22 @@
 package com.ruoyi.smartpart.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.smartpart.domain.entity.Room;
+import com.ruoyi.smartpart.domain.query.room.RoomQuery;
+import com.ruoyi.smartpart.domain.vo.room.RoomListVo;
+import com.ruoyi.smartpart.utils.PageParam;
+import org.apache.ibatis.annotations.Param;
 
-/**
- * <p>
- *  Mapper 接口
- * </p>
- *
- * @author 345项目团队
- * @since 2026-01-15
- */
+
 public interface RoomMapper extends BaseMapper<Room> {
-
+    /**
+     * 获取分页列表
+     * @param wrapper 条件构造器
+     * @param page 分页构造器
+     * @return 分页列表
+     */
+    Page<RoomListVo> getPageList(@Param("ew") Wrapper<RoomListVo> wrapper,
+                                 @Param("page") Page<RoomListVo> page);
 }

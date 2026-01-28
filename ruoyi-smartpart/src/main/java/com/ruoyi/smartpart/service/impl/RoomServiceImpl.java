@@ -5,20 +5,29 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.constant.SqlConstants;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Building;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.query.room.RoomCreate;
 import com.ruoyi.smartpart.domain.query.room.RoomQuery;
+import com.ruoyi.smartpart.domain.query.room.RoomStatusUpdateQuery;
+import com.ruoyi.smartpart.domain.query.room.RoomUpdateQuery;
+import com.ruoyi.smartpart.domain.vo.room.RoomDetailVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomListVo;
+import com.ruoyi.smartpart.domain.vo.room.RoomRecordVo;
 import com.ruoyi.smartpart.mapper.BuildingMapper;
 import com.ruoyi.smartpart.mapper.RoomMapper;
+import com.ruoyi.smartpart.mapper.RoomRecordMapper;
 import com.ruoyi.smartpart.mapping.RoomMapping;
 import com.ruoyi.smartpart.service.RoomService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.ruoyi.smartpart.utils.PageParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Objects;
 
 /**
  * <p>
@@ -36,6 +45,9 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
 
     @Autowired
     private BuildingMapper buildingMapper;
+
+    @Autowired
+    private RoomRecordMapper roomRecordMapper;
 
     @Override
     public Page<RoomListVo> getPageList(RoomQuery query, PageParam pageParam) {
@@ -69,5 +81,46 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
         newRoom.setParkName(parkName);
 
         return roomMapper.insert(newRoom);
+    }
+
+    @Override
+    public RoomDetailVo getRoomInfo(Long roomId) {
+        Room room = roomMapper.selectById(roomId);
+        return RoomMapping.INSTANCE.toDetailVo(room);
+    }
+
+    @Override
+    public Integer updateRoom(RoomUpdateQuery update) {
+        // 房间名称唯一性校验
+        LambdaQueryWrapper<Room> lqw = Wrappers.lambdaQuery();
+        lqw.eq(Room::getRoomName, update.getRoomName());
+        lqw.eq(Room::getBuildingId, update.getBuildingId()); // 同一楼宇下名称唯一
+        Room exist = roomMapper.selectOne(lqw);
+
+        if (StringUtils.isNotNull(exist) && !Objects.equals(exist.getRoomId(), update.getRoomId())) {
+            throw new ServiceException("该楼宇下房间名称‘" + update.getRoomName() + "’已存在！");
+        }
+
+        return roomMapper.updateById(RoomMapping.INSTANCE.toEntity(update));
+    }
+
+    @Override
+    public Integer deleteRoom(List<Long> roomIds) {
+        //TODO：删除校验（例如：房间是否正在出租中）、是否要用事务
+        return roomMapper.deleteBatchIds(roomIds);
+    }
+
+    @Override
+    public Integer updateStatus(RoomStatusUpdateQuery query) {
+        Room room = new Room();
+        room.setRoomId(query.getRoomId());
+        room.setStatus(query.getStatus());
+        return roomMapper.updateById(room);
+    }
+
+    @Override
+    public List<RoomRecordVo> getRoomRecordList(Long roomId) {
+        //Todo：待审查
+        return roomRecordMapper.selectRoomRecordList(roomId);
     }
 }

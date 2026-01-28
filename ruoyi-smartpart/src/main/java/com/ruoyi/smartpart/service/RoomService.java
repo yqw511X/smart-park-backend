@@ -5,8 +5,14 @@ import com.ruoyi.smartpart.domain.entity.Room;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.ruoyi.smartpart.domain.query.room.RoomCreate;
 import com.ruoyi.smartpart.domain.query.room.RoomQuery;
+import com.ruoyi.smartpart.domain.query.room.RoomStatusUpdateQuery;
+import com.ruoyi.smartpart.domain.query.room.RoomUpdateQuery;
+import com.ruoyi.smartpart.domain.vo.room.RoomDetailVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomListVo;
+import com.ruoyi.smartpart.domain.vo.room.RoomRecordVo;
 import com.ruoyi.smartpart.utils.PageParam;
+
+import java.util.List;
 
 /**
  * <p>
@@ -31,4 +37,39 @@ public interface RoomService extends IService<Room> {
      * @return 影响行数
      */
     Integer createRoom(RoomCreate create);
+
+    /**
+     * 根据id查询房间详情
+     * @param roomId 房间id
+     * @return 房间详情
+     */
+    RoomDetailVo getRoomInfo(Long roomId);
+
+    /**
+     * 修改房间
+     * @param update 修改参数
+     * @return 影响行数
+     */
+    Integer updateRoom(RoomUpdateQuery update);
+
+    /**
+     * 批量删除房间
+     * @param roomIds 房间id列表
+     * @return 影响行数
+     */
+    Integer deleteRoom(List<Long> roomIds);
+
+    /**
+     * 修改房间状态
+     * @param query 修改参数
+     * @return 影响行数
+     */
+    Integer updateStatus(RoomStatusUpdateQuery query);
+
+    /**
+     * 获取房间记录列表
+     * @param roomId 房间id
+     * @return 房间记录列表
+     */
+    List<RoomRecordVo> getRoomRecordList(Long roomId);
 }

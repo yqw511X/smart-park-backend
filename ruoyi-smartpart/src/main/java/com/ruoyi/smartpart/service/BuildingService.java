@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.ruoyi.smartpart.domain.query.Building.BuildingCreate;
 import com.ruoyi.smartpart.domain.query.Building.BuildingUpdate;
 import com.ruoyi.smartpart.domain.vo.Building.BuildingDetailVo;
+import com.ruoyi.smartpart.domain.vo.Building.BuildingNameListVo;
 
 import java.util.List;
 
@@ -45,5 +46,10 @@ public interface BuildingService extends IService<Building> {
      */
     BuildingDetailVo getDetail(Long buildId);
 
+    /**
+     * 查询楼宇名称列表
+     * @return 名称列表
+     */
+    List<BuildingNameListVo> getNameList();
 
 }

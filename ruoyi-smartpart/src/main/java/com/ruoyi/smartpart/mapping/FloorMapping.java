@@ -8,6 +8,7 @@ import com.ruoyi.smartpart.domain.query.floor.FloorCreate;
 import com.ruoyi.smartpart.domain.query.floor.FloorUpdate;
 import com.ruoyi.smartpart.domain.vo.Floor.FloorDetailVo;
 import com.ruoyi.smartpart.domain.vo.Floor.FloorListVo;
+import com.ruoyi.smartpart.domain.vo.Floor.FloorNameListVo;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
@@ -29,4 +30,7 @@ public interface FloorMapping {
 
     //转详情
     FloorDetailVo toDetail(Floor floor);
+
+    //转名称列表
+    List<FloorNameListVo> toNameList(List<Floor> floors);
 }

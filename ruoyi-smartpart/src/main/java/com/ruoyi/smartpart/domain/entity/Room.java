@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
@@ -13,10 +14,11 @@ import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * <p>
- * 
+ *
  * </p>
  *
  * @author 345项目团队
@@ -25,7 +27,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @ToString
-@TableName("room")
+@TableName(value = "room", autoResultMap = true)
 @Accessors(chain = true)
 @ApiModel(value = "Room对象", description = "")
 public class Room implements Serializable {
@@ -64,7 +66,7 @@ public class Room implements Serializable {
      * 房间类型
      */
     @TableField("room_type")
-    @ApiModelProperty("房间类型")
+    @ApiModelProperty("房间类型(1_loft 2_商业配套 3_办公场所 4其他)")
     private String roomType;
 
     /**
@@ -75,9 +77,15 @@ public class Room implements Serializable {
     private Double money;
 
     /**
+     * 物业费单位(1_元/m²/天   2_元/m²/月   3_元/天  4_元/月)
+     */
+    @ApiModelProperty("物业费单位(1_元/m²/天   2_元/m²/月   3_元/天  4_元/月)")
+    private String moneyType;
+
+    /**
      * 装修类型
      */
-    @ApiModelProperty("装修类型")
+    @ApiModelProperty("装修类型(1简装 2精装 3毛坯房)")
     @TableField("renovation_type")
     private String renovationType;
 
@@ -89,10 +97,10 @@ public class Room implements Serializable {
     private Double roomHeight;
 
     /**
-     * 状态
+     * 上架状态
      */
     @TableField("status")
-    @ApiModelProperty("状态")
+    @ApiModelProperty("上架状态(0未上架 1已上架)")
     private String status;
 
     /**
@@ -105,16 +113,16 @@ public class Room implements Serializable {
     /**
      * 租金类型
      */
-    @ApiModelProperty("租金类型")
+    @ApiModelProperty("租金类型(1_元/m²/天   2_元/m²/月   3_元/天  4_元/月)")
     @TableField("tenant_money_type")
     private String tenantMoneyType;
 
     /**
      * 房间图片
+     * 指定使用 JacksonTypeHandler 来处理 Java 集合与数据库 JSON 的转换
      */
-    @ApiModelProperty("房间图片")
-    @TableField("room_image")
-    private String roomImage;
+    @TableField(value = "room_image", typeHandler = JacksonTypeHandler.class)
+    private List<String> roomImage;
 
     /**
      * 面积
@@ -147,7 +155,7 @@ public class Room implements Serializable {
     /**
      * 租赁状态
      */
-    @ApiModelProperty("租赁状态")
+    @ApiModelProperty("租赁状态(0未租 1在租)")
     @TableField("tenant_status")
     private String tenantStatus;
 

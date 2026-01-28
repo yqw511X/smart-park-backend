@@ -10,6 +10,7 @@ import com.ruoyi.smartpart.domain.query.Building.BuildingCreate;
 import com.ruoyi.smartpart.domain.query.Building.BuildingUpdate;
 import com.ruoyi.smartpart.domain.vo.Building.BuildingDetailVo;
 import com.ruoyi.smartpart.domain.vo.Building.BuildingListVo;
+import com.ruoyi.smartpart.domain.vo.Building.BuildingNameListVo;
 import com.ruoyi.smartpart.service.BuildingService;
 import com.ruoyi.smartpart.utils.BaseController;
 import com.ruoyi.smartpart.utils.PageDTO;
@@ -50,9 +51,16 @@ public class BuildingController extends BaseController {
         return PageDTO.of(page, BuildingListVo.class);
     }
 
+    @GetMapping("/list")
+    @ApiOperation("查询楼宇名称列表")
+    public Result<List<BuildingNameListVo>> list(){
+        return Result.success(buildingService.getNameList());
+    }
+
+
     @PutMapping
     @ApiOperation("修改楼宇")
-    public Result<Void> update(@RequestBody BuildingUpdate update){
+    public Result<Void> update(@RequestBody @Validated BuildingUpdate update){
         return toResult(buildingService.updateBuilding(update));
     }
 

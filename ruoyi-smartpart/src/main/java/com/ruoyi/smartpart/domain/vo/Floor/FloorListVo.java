@@ -26,12 +26,9 @@ public class FloorListVo{
     private Long buildingId;
 
     @ApiModelProperty("创建人")
-    @TableField(fill = FieldFill.INSERT)
     private String createBy;
 
     @ApiModelProperty("创建时间")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-
-    @TableField(fill = FieldFill.INSERT)
     private Date createTime;
 }

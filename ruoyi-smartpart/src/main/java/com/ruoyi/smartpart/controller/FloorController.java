@@ -8,6 +8,7 @@ import com.ruoyi.smartpart.domain.query.floor.FloorCreate;
 import com.ruoyi.smartpart.domain.query.floor.FloorUpdate;
 import com.ruoyi.smartpart.domain.vo.Floor.FloorDetailVo;
 import com.ruoyi.smartpart.domain.vo.Floor.FloorListVo;
+import com.ruoyi.smartpart.domain.vo.Floor.FloorNameListVo;
 import com.ruoyi.smartpart.mapping.FloorMapping;
 import com.ruoyi.smartpart.service.FloorService;
 import com.ruoyi.smartpart.service.RoomService;
@@ -60,5 +61,13 @@ public class FloorController extends BaseController {
     @GetMapping("/detail/{floorId}")
     public Result<FloorDetailVo> getFloorDetail(@PathVariable Long floorId){
         return Result.success(floorService.getFloorDetail(floorId));
+    }
+
+    @ApiOperation("查询楼层名称列表")
+    @GetMapping("/name/{buildingId}")
+    public Result<List<FloorNameListVo>> getNameList(@PathVariable Long buildingId){
+        LambdaQueryWrapper<Floor> lqw = Wrappers.lambdaQuery();
+        lqw.eq(Floor::getBuildingId, buildingId);
+        return Result.success(FloorMapping.INSTANCE.toNameList(floorService.list(lqw)));
     }
 }

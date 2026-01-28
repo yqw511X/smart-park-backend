@@ -1,5 +1,6 @@
 package com.ruoyi.smartpart.domain.vo.room;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -50,4 +51,7 @@ public class RoomListVo implements Serializable {
     @ApiModelProperty("上架时间")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
+
+    @ApiModelProperty("是否上架(0未上架 1已上架)")
+    private String status;
 }

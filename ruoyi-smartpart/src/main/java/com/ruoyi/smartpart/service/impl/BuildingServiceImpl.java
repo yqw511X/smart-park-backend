@@ -8,6 +8,7 @@ import com.ruoyi.smartpart.domain.entity.Building;
 import com.ruoyi.smartpart.domain.query.Building.BuildingCreate;
 import com.ruoyi.smartpart.domain.query.Building.BuildingUpdate;
 import com.ruoyi.smartpart.domain.vo.Building.BuildingDetailVo;
+import com.ruoyi.smartpart.domain.vo.Building.BuildingNameListVo;
 import com.ruoyi.smartpart.mapper.BuildingMapper;
 import com.ruoyi.smartpart.mapping.BuildingMapping;
 import com.ruoyi.smartpart.service.BuildingService;
@@ -16,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -75,5 +77,10 @@ public class BuildingServiceImpl extends ServiceImpl<BuildingMapper, Building> i
         LambdaQueryWrapper<Building> lqw = Wrappers.lambdaQuery();
         lqw.eq(Building::getBuildingId, buildId);
         return BuildingMapping.INSTANCE.toDetail(buildingMapper.selectOne(lqw));
+    }
+
+    @Override
+    public List<BuildingNameListVo> getNameList() {
+        return BuildingMapping.INSTANCE.toNameList(buildingMapper.selectList(null));
     }
 }

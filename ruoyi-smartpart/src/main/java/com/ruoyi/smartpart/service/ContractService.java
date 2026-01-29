@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.ruoyi.smartpart.domain.query.Contract.ContractInsertQuery;
 import com.ruoyi.smartpart.domain.query.Contract.ContractQuery;
 import com.ruoyi.smartpart.domain.query.Contract.ContractUpdataQuery;
+import com.ruoyi.smartpart.domain.vo.Contract.ContracPreviewtListVo;
 import com.ruoyi.smartpart.domain.vo.Contract.ContractListVo;
 import com.ruoyi.smartpart.utils.PageParam;
 
@@ -31,4 +32,8 @@ public interface ContractService extends IService<Contract> {
 
   int updata(ContractUpdataQuery contractUpdataQuery);
 
+  //修改合同对象信息
+  int sign(Contract contract);
+
+   int preview(ContracPreviewtListVo contracPreviewtListVo);
 }

@@ -49,12 +49,7 @@ public class ContractInsertVo {
     @ApiModelProperty("状态（0待签订，1执行中，2已完成）")
     private String status;
 
-    /**
-     * 租金类型
-     */
-    @ApiModelProperty("租金类型")
-    @TableField("tenant_type")
-    private String tenantType;
+
 
     /**
      * 租金
@@ -63,6 +58,12 @@ public class ContractInsertVo {
     @TableField("tenant_money")
     private Double tenantMoney;
 
+    /**
+     * 租金类型
+     */
+    @ApiModelProperty("租金类型")
+    @TableField("tenant_type")
+    private String tenantType;
     /**
      * 租金收租方法（0固定资金，1按日收）
      */
@@ -85,21 +86,6 @@ public class ContractInsertVo {
     @TableField("manage_unit_price")
     private Double manageUnitPrice;
 
-
-    /**
-     * 管理费类型
-     */
-    @ApiModelProperty("管理费类型")
-    @TableField("manage_money_type")
-    private String manageMoneyType;
-
-    /**
-     * 管理费
-     */
-    @ApiModelProperty("管理费")
-    @TableField("manage_money")
-    private Double manageMoney;
-
     /**
      * 管理费收取方法（0固定管理费，1按日收）
      */
@@ -120,27 +106,12 @@ public class ContractInsertVo {
     @ApiModelProperty("抵押月数")
     @TableField("mortgage_month")
     private Integer mortgageMonth;
-
     /**
-     * 结束时间
+     * 管理费类型
      */
-    @TableField("over_time")
-    @ApiModelProperty("结束时间")
-    private LocalDateTime overTime;
-
-    /**
-     * 开始时间
-     */
-    @ApiModelProperty("开始时间")
-    @TableField("start_time")
-    private LocalDateTime startTime;
-
-    /**
-     * 合同版本
-     */
-    @ApiModelProperty("合同版本")
-    @TableField("version_num")
-    private String versionNum;
+    @ApiModelProperty("管理费类型")
+    @TableField("manage_money_type")
+    private String manageMoneyType;
 
     /**
      * 日租金
@@ -169,6 +140,38 @@ public class ContractInsertVo {
     @TableField("month_fee")
     @ApiModelProperty("月管理费")
     private Double monthFee;
+
+    /**
+     * 管理费
+     */
+    @ApiModelProperty("管理费")
+    @TableField("manage_money")
+    private Double manageMoney;
+
+
+
+    /**
+     * 结束时间
+     */
+    @TableField("over_time")
+    @ApiModelProperty("结束时间")
+    private LocalDateTime overTime;
+
+    /**
+     * 开始时间
+     */
+    @ApiModelProperty("开始时间")
+    @TableField("start_time")
+    private LocalDateTime startTime;
+
+    /**
+     * 合同版本
+     */
+    @ApiModelProperty("合同版本")
+    @TableField("version_num")
+    private String versionNum;
+
+
 
     /**
      * 签订日期

@@ -8,6 +8,7 @@ import com.ruoyi.smartpart.domain.entity.Contract;
 import com.ruoyi.smartpart.domain.query.Contract.ContractInsertQuery;
 import com.ruoyi.smartpart.domain.query.Contract.ContractQuery;
 import com.ruoyi.smartpart.domain.query.Contract.ContractUpdataQuery;
+import com.ruoyi.smartpart.domain.vo.Contract.ContracPreviewtListVo;
 import com.ruoyi.smartpart.domain.vo.Contract.ContractInsertVo;
 import com.ruoyi.smartpart.domain.vo.Contract.ContractListVo;
 import com.ruoyi.smartpart.mapper.ContractMapper;
@@ -113,6 +114,20 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
         updata.setVersionNum("0");
 
         return contractMapper.updateById(updata);
+    }
+
+    @Override
+    public int sign(Contract contract) {
+
+       contract.setStatus("1");
+
+       return  contractMapper.updateById(contract);
+
+    }
+
+    @Override
+    public int preview(ContracPreviewtListVo contracPreviewtListVo) {
+        return 0;
     }
 
 

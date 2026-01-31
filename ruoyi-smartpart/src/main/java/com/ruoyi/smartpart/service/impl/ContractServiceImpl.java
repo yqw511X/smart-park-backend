@@ -1,10 +1,12 @@
 package com.ruoyi.smartpart.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Contract;
+import com.ruoyi.smartpart.domain.query.Contract.ContractChangeQuery;
 import com.ruoyi.smartpart.domain.query.Contract.ContractInsertQuery;
 import com.ruoyi.smartpart.domain.query.Contract.ContractQuery;
 import com.ruoyi.smartpart.domain.query.Contract.ContractUpdataQuery;
@@ -114,6 +116,21 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
         updata.setVersionNum("0");
 
         return contractMapper.updateById(updata);
+    }
+
+    @Override
+    public int change(Contract contract) {
+
+
+
+
+        String versionNum = contract.getVersionNum();
+
+        int newVersion  = Integer.parseInt(versionNum)+1;
+
+        contract.setVersionNum(String.valueOf(newVersion));
+
+        return contractMapper.updateById(contract);
     }
 
     @Override

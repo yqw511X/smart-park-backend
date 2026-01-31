@@ -156,6 +156,7 @@ public class Contract implements Serializable {
    */
   @TableField("over_time")
   @ApiModelProperty("结束时间")
+  @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
   private LocalDateTime overTime;
 
   /**
@@ -163,6 +164,7 @@ public class Contract implements Serializable {
    */
   @ApiModelProperty("开始时间")
   @TableField("start_time")
+  @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
   private LocalDateTime startTime;
 
   /**
@@ -206,6 +208,12 @@ public class Contract implements Serializable {
   @TableField("date_sign")
   @ApiModelProperty("签订日期")
   private LocalDateTime dateSign;
+
+
+
+
+
+
 
   /**
    * 创建人

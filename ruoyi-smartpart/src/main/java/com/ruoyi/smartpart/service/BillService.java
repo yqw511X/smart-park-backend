@@ -2,6 +2,7 @@ package com.ruoyi.smartpart.service;
 
 import com.ruoyi.smartpart.domain.entity.Bill;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.ruoyi.smartpart.domain.query.Bill.BillInsertQuery;
 
 /**
  * <p>
@@ -13,4 +14,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface BillService extends IService<Bill> {
 
+    int insert(BillInsertQuery billInsertQuery);
 }

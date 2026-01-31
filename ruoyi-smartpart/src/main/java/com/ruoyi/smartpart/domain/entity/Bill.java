@@ -1,9 +1,7 @@
 package com.ruoyi.smartpart.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
@@ -13,6 +11,7 @@ import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * <p>
@@ -79,7 +78,7 @@ public class Bill implements Serializable {
      */
     @TableField("payment")
     @ApiModelProperty("账期")
-    private Double payment;
+    private String payment;
 
     /**
      * 收款截止日期
@@ -88,12 +87,7 @@ public class Bill implements Serializable {
     @ApiModelProperty("收款截止日期")
     private LocalDateTime deadline;
 
-    /**
-     * 水电费
-     */
-    @ApiModelProperty("水电费")
-    @TableField("utilities")
-    private Double utilities;
+
 
     /**
      * 押金
@@ -109,33 +103,56 @@ public class Bill implements Serializable {
     @ApiModelProperty("管理费应收")
     private Double manageFee;
 
+
+    /**
+     * 退款费用
+     */
+    @ApiModelProperty("退款费用")
+    @TableField("refund_fees")
+    private double refundFees;
+
+    /**
+     * 退款费用
+     */
+    @ApiModelProperty("应收总费用")
+    @TableField("total_pay")
+    private double totalPay;
+
+    /**
+     * 是否逾期
+     */
+    @TableField("overdue")
+    @ApiModelProperty("逾期(0 为未逾期 ，1 逾期)")
+    private String overdue;
     /**
      * 创建人
      */
     @ApiModelProperty("创建人")
-    @TableField("create_by")
+    @TableField(fill = FieldFill.INSERT)
     private String createBy;
 
     /**
      * 创建时间
      */
     @ApiModelProperty("创建时间")
-    @TableField("create_time")
-    private LocalDateTime createTime;
+    @TableField(fill = FieldFill.INSERT)
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date createTime;
 
     /**
      * 更新人
      */
     @ApiModelProperty("更新人")
-    @TableField("update_by")
+    @TableField(fill = FieldFill.UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @ApiModelProperty("更新时间")
-    @TableField("update_time")
-    private LocalDateTime updateTime;
+    @TableField(fill = FieldFill.UPDATE)
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date updateTime;
 
     /**
      * 备注

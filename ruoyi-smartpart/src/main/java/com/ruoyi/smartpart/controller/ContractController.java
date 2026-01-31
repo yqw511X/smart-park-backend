@@ -6,17 +6,20 @@ import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.TenantBody;
 import com.ruoyi.smartpart.domain.entity.Contract;
+import com.ruoyi.smartpart.domain.entity.LeaseCancellation;
 import com.ruoyi.smartpart.domain.entity.Room;
-import com.ruoyi.smartpart.domain.query.Contract.ContractInsertQuery;
-import com.ruoyi.smartpart.domain.query.Contract.ContractQuery;
-import com.ruoyi.smartpart.domain.query.Contract.ContractUpdataQuery;
+import com.ruoyi.smartpart.domain.query.Bill.BillInsertQuery;
+import com.ruoyi.smartpart.domain.query.Contract.*;
 import com.ruoyi.smartpart.domain.vo.Contract.ContracPreviewtListVo;
 import com.ruoyi.smartpart.domain.vo.Contract.ContractListVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomPreviewVo;
 import com.ruoyi.smartpart.mapping.ContractMapping;
+import com.ruoyi.smartpart.mapping.LeaseCancellationMapping;
 import com.ruoyi.smartpart.mapping.RoomMapping;
 import com.ruoyi.smartpart.mapping.SysUserMapping;
+import com.ruoyi.smartpart.service.BillService;
 import com.ruoyi.smartpart.service.ContractService;
+import com.ruoyi.smartpart.service.LeaseCancellationService;
 import com.ruoyi.smartpart.service.RoomService;
 import com.ruoyi.smartpart.utils.BaseController;
 import com.ruoyi.smartpart.utils.PageDTO;
@@ -25,12 +28,16 @@ import com.ruoyi.smartpart.utils.Result;
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.system.service.impl.SysUserServiceImpl;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.constraints.Min;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * <p>
@@ -54,6 +61,11 @@ public class ContractController extends BaseController {
     @Autowired
     private ISysUserService sysUserService;
 
+    @Autowired
+    private LeaseCancellationService leaseCancellationService;
+
+    @Autowired
+    private BillService billService;
 
     @ApiOperation(value = "分页查询合同信息列表",notes = "ruoyi自带的实现方法")
     @GetMapping("/list")
@@ -77,15 +89,13 @@ public class ContractController extends BaseController {
     }
 
     @ApiOperation("修改合同对象信息")
-    @PutMapping
+    @PutMapping("/updata")
     public  Result<Void> contractUpdataById(@RequestBody @Validated ContractUpdataQuery contractUpdataQuery){
 
         // 查询合同对象
         Long contractId = contractUpdataQuery.getContractId();
         Contract one = contractService.getOne(new LambdaQueryWrapper<Contract>()
                 .eq(Contract::getContractId, contractId).eq(Contract::getDelFlag, 0));
-
-
 
         String status = one.getStatus();
 
@@ -144,9 +154,7 @@ public class ContractController extends BaseController {
 
         previewtOne.setRoomPreviewVo(preview);
 
-
         Long tenantId = one.getTenantId();
-
         SysUser sysUser = sysUserService.selectUserById(tenantId);
 
         TenantBody previewtenant = SysUserMapping.INSTANCE.toPreview(sysUser);
@@ -156,11 +164,119 @@ public class ContractController extends BaseController {
 
         return  Result.success(previewtOne);
 
+    }
+
+
+
+    @ApiOperation("改变合同对象信息")
+    @PutMapping("/change")
+    public  Result<Void> contractChangeById(@RequestBody @Validated ContractChangeQuery contractChangeQuery){
+
+        // 查询合同对象
+        Long contractId = contractChangeQuery.getContractId();
+        Contract one = contractService.getOne(new LambdaQueryWrapper<Contract>()
+                .eq(Contract::getContractId, contractId).eq(Contract::getDelFlag, 0));
+
+
+        String status = one.getStatus();
+
+        if (!status.equals("1")){
+
+            return Result.fail("该合同不是签约状态,无法进行修改操作");
+        }
+
+        Contract change = ContractMapping.INSTANCE.toChange(contractChangeQuery);
+        change.setVersionNum(one.getVersionNum());
+
+
+        return  toResult(contractService.change(change));
 
 
 
 
     }
+
+
+    // 退租功能 退租时会引发账单的生成和
+
+    @ApiOperation("退租功能")
+    @PutMapping("/lease")
+    public  Result<Void> contractLeaseById(@RequestBody @Validated LeaseCancellationQuery leaseCancellationQuery){
+
+        long contractId = leaseCancellationQuery.getContractId();
+        Contract one = contractService.getOne(new LambdaQueryWrapper<Contract>()
+                .eq(Contract::getContractId, contractId).eq(Contract::getDelFlag, 0));
+
+        String status = one.getStatus();
+        if (!status.equals("1")){
+            return Result.fail("该合同不是签约状态,无法进行修改操作");
+        }
+
+        LocalDateTime tenantTime = leaseCancellationQuery.getTenantTime();
+
+        LocalDateTime startTime = one.getStartTime();
+
+
+        Duration duration = Duration.between(startTime, tenantTime);
+
+        long days = duration.toDays();
+
+        //管理费
+        Double dailyFee = one.getDailyFee();
+
+        //租金
+        Double dailyRent = one.getDailyRent();
+
+        BillInsertQuery billInsertQuery=new BillInsertQuery();
+
+
+
+        billInsertQuery.setManageFee(days*dailyFee);
+        billInsertQuery.setTenantMoney(dailyRent*days);
+        billInsertQuery.setContractId(one.getContractId());
+        billInsertQuery.setRoomId(one.getRoomId());
+        billInsertQuery.setTenantId(one.getTenantId());
+        billInsertQuery.setDeadline(one.getDateSign());
+        billInsertQuery.setDeposit(one.getMortgagePay());
+        billInsertQuery.setPayment(startTime.toString()+"-"+tenantTime.toString());
+        billInsertQuery.setStatus("0");
+        billInsertQuery.setRefundFees(leaseCancellationQuery.getRefundFees());
+        billInsertQuery.setTotalPay(leaseCancellationQuery.getTotalPay());
+        if(days>=0){
+        billInsertQuery.setOverdue("0");
+            System.out.println("0");
+        }
+        else {
+            billInsertQuery.setOverdue("1");
+            System.out.println("1");
+        }
+        billService.insert(billInsertQuery);
+
+
+
+
+
+
+
+        return  toResult(leaseCancellationService.insert(leaseCancellationQuery));
+    }
+
+
+
+    /**
+     *      容错处理 ： 如果 资产仓库 内部  资产  无法删除
+     * @param  contractIds
+     * @return
+     */
+    @ApiOperation("删除合同信息")
+    @ApiImplicitParam(name = "contractIds",value = "合同ids",required = true)
+    @DeleteMapping("/{contractIds}")
+    public Result<Void> delect(@PathVariable List<Long> contractIds) {
+
+
+        return  toResult(contractService.removeByIds(contractIds));
+    }
+
 
 
 

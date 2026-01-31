@@ -1,6 +1,7 @@
 package com.ruoyi.smartpart.mapping;
 
 import com.ruoyi.smartpart.domain.entity.Contract;
+import com.ruoyi.smartpart.domain.query.Contract.ContractChangeQuery;
 import com.ruoyi.smartpart.domain.query.Contract.ContractInsertQuery;
 import com.ruoyi.smartpart.domain.query.Contract.ContractUpdataQuery;
 import com.ruoyi.smartpart.domain.vo.Contract.ContracPreviewtListVo;
@@ -16,6 +17,7 @@ public interface ContractMapping {
 
     Contract toInsert(ContractInsertQuery contractInsertQuery);
     Contract toUpdata(ContractUpdataQuery contractUpdataQuery);
+    Contract toChange(ContractChangeQuery contractChangeQuery);
 
     ContracPreviewtListVo toSet(Contract contract);
 

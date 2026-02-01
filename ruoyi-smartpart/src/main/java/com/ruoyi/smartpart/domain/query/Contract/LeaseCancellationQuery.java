@@ -13,6 +13,8 @@ import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -26,12 +28,14 @@ public class LeaseCancellationQuery  {
    */
   @ApiModelProperty("租户id")
   @TableField("tenant_id")
+  @NotNull(message = "租户id不为空")
   private long tenantId;
   /**
    * 合同id
    */
   @ApiModelProperty("合同id")
   @TableField("contract_id")
+  @NotNull(message = "合同id不为空")
   private long contractId;
 
   /**
@@ -40,12 +44,14 @@ public class LeaseCancellationQuery  {
   @ApiModelProperty("退租时间")
   @TableField("tenant_time")
   @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+  @NotNull(message = "退租时间不为空")
   private LocalDateTime tenantTime;
   /**
    * 应收费用
    */
   @ApiModelProperty("应收费用")
   @TableField("account_receivable")
+  @NotNull(message = "应收费用不为空")
   private double accountReceivable;
 
   /**
@@ -53,6 +59,7 @@ public class LeaseCancellationQuery  {
    */
   @ApiModelProperty("退款费用")
   @TableField("refund_fees")
+  @NotNull(message = "退款费用不为空")
   private double refundFees;
 
   /**
@@ -60,6 +67,7 @@ public class LeaseCancellationQuery  {
    */
   @ApiModelProperty("应收总费用")
   @TableField("total_pay")
+  @NotNull(message = "应收总费用不为空")
   private double totalPay;
 
   /**
@@ -67,6 +75,7 @@ public class LeaseCancellationQuery  {
    */
   @ApiModelProperty("退款原因")
   @TableField("lease_reason")
+  @NotBlank(message = "退款原因不为空")
   private String leaseReason;
 
 

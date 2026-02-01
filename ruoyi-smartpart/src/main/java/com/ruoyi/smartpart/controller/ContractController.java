@@ -84,6 +84,23 @@ public class ContractController extends BaseController {
     @ApiOperation("新增合同对象")
     public Result<Void> contractInsert(@RequestBody @Validated ContractInsertQuery contractInsertQuery){
 
+        Long roomId = contractInsertQuery.getRoomId();
+
+
+
+        //房间不可以二次出租
+        Contract one = contractService.getOne(new LambdaQueryWrapper<Contract>()
+                .eq(Contract::getRoomId, roomId).eq(Contract::getDelFlag, 0));
+        if (one !=null){
+            return Result.fail("该房间已经出租 操作失败");
+        }
+        Room room = roomService.getOne(new LambdaQueryWrapper<Room>()
+                .eq(Room::getRoomId, roomId).eq(Room::getDelFlag, 0));
+        if (room == null || !room.getStatus().equals("1")){
+            return Result.fail("该房间未上架 操作失败");
+        }
+
+
         return toResult(contractService.insert(contractInsertQuery));
 
     }
@@ -94,8 +111,21 @@ public class ContractController extends BaseController {
 
         // 查询合同对象
         Long contractId = contractUpdataQuery.getContractId();
+        Long roomId = contractUpdataQuery.getRoomId();
         Contract one = contractService.getOne(new LambdaQueryWrapper<Contract>()
                 .eq(Contract::getContractId, contractId).eq(Contract::getDelFlag, 0));
+
+        //房间不可以二次出租
+        Contract contractTenat = contractService.getOne(new LambdaQueryWrapper<Contract>()
+                .eq(Contract::getRoomId, roomId).ne(Contract::getContractId,contractId).eq(Contract::getDelFlag, 0));
+        if (contractTenat != null){
+            return Result.fail("该房间已经出租 操作失败");
+        }
+        Room room = roomService.getOne(new LambdaQueryWrapper<Room>()
+                .eq(Room::getRoomId, roomId).eq(Room::getDelFlag, 0));
+        if (room == null || !room.getStatus().equals("1")){
+            return Result.fail("该房间未上架 操作失败");
+        }
 
         String status = one.getStatus();
 
@@ -103,6 +133,7 @@ public class ContractController extends BaseController {
 
             return Result.fail("该合同已经签约,无法进行修改操作");
         }
+
 
         return  toResult(contractService.updata(contractUpdataQuery));
     }
@@ -122,7 +153,7 @@ public class ContractController extends BaseController {
 
         if (!status.equals("0")){
 
-            return Result.fail("该合同已经签约,无法进行修改操作");
+            return Result.fail("该合同已经签约,该操作");
         }
 
 
@@ -168,21 +199,33 @@ public class ContractController extends BaseController {
 
 
 
-    @ApiOperation("改变合同对象信息")
+    @ApiOperation("改变签约合同的信息")
     @PutMapping("/change")
     public  Result<Void> contractChangeById(@RequestBody @Validated ContractChangeQuery contractChangeQuery){
 
         // 查询合同对象
         Long contractId = contractChangeQuery.getContractId();
+        Long roomId = contractChangeQuery.getRoomId();
         Contract one = contractService.getOne(new LambdaQueryWrapper<Contract>()
                 .eq(Contract::getContractId, contractId).eq(Contract::getDelFlag, 0));
 
+        //房间不可以二次出租
+        Contract contractTenat = contractService.getOne(new LambdaQueryWrapper<Contract>()
+                .eq(Contract::getRoomId, roomId).ne(Contract::getContractId,contractId).eq(Contract::getDelFlag, 0));
+        if (contractTenat != null){
+            return Result.fail("该房间已经出租 操作失败");
+        }
+        Room room = roomService.getOne(new LambdaQueryWrapper<Room>()
+                .eq(Room::getRoomId, roomId).eq(Room::getDelFlag, 0));
+        if (room == null || !room.getStatus().equals("1")){
+            return Result.fail("该房间未上架 操作失败");
+        }
 
         String status = one.getStatus();
 
         if (!status.equals("1")){
 
-            return Result.fail("该合同不是签约状态,无法进行修改操作");
+            return Result.fail("该合同不是签约状态,无法进行该操作");
         }
 
         Contract change = ContractMapping.INSTANCE.toChange(contractChangeQuery);
@@ -252,7 +295,9 @@ public class ContractController extends BaseController {
         }
         billService.insert(billInsertQuery);
 
-
+        //更新合同状态
+        one.setStatus("2");
+        contractService.change(one);
 
 
 

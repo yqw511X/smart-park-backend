@@ -4,8 +4,10 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Contract;
+import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.query.Contract.ContractChangeQuery;
 import com.ruoyi.smartpart.domain.query.Contract.ContractInsertQuery;
 import com.ruoyi.smartpart.domain.query.Contract.ContractQuery;
@@ -14,6 +16,7 @@ import com.ruoyi.smartpart.domain.vo.Contract.ContracPreviewtListVo;
 import com.ruoyi.smartpart.domain.vo.Contract.ContractInsertVo;
 import com.ruoyi.smartpart.domain.vo.Contract.ContractListVo;
 import com.ruoyi.smartpart.mapper.ContractMapper;
+import com.ruoyi.smartpart.mapper.RoomMapper;
 import com.ruoyi.smartpart.mapping.ContractMapping;
 import com.ruoyi.smartpart.service.ContractService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -39,6 +42,8 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
     @Autowired
     private SysUserMapper sysUserMapper;
 
+    @Autowired
+    private RoomMapper roomMapper;
 
     @Override
     public Page<ContractListVo> getPageLists(PageParam pageParam, ContractQuery contractQuery) {
@@ -84,6 +89,18 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
     public int insert(ContractInsertQuery contractInsertQuery) {
 
         Contract contract = ContractMapping.INSTANCE.toInsert(contractInsertQuery);
+        Long tenantId = contract.getTenantId();
+        SysUser sysUser = sysUserMapper.selectUserById(tenantId);
+        if (sysUser ==null){
+        //  不存在该用户 操作错误
+            return 0;
+        }
+        Long roomId = contract.getRoomId();
+        Room room = roomMapper.selectById(roomId);
+        if(room ==null){
+        //该房间不存在 操作失败
+            return 0;
+        }
 
 
         contract.setStatus("0");

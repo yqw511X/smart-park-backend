@@ -4,10 +4,13 @@ package com.ruoyi.smartpart.domain.query.Contract;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
 @Data
@@ -21,6 +24,7 @@ public class ContractInsertQuery {
      */
     @TableField("tenant_id")
     @ApiModelProperty("租户id")
+    @NotNull(message = "租户id不为空")
     private Long tenantId;
 
     /**
@@ -28,6 +32,7 @@ public class ContractInsertQuery {
      */
     @TableField("room_id")
     @ApiModelProperty("房间id")
+    @NotNull(message = "房间id不为空")
     private Long roomId;
 
     /**
@@ -35,6 +40,7 @@ public class ContractInsertQuery {
      */
     @ApiModelProperty("合同名称")
     @TableField("contract_name")
+    @NotBlank(message = "合同名称不为空")
     private String contractName;
 
 
@@ -44,6 +50,7 @@ public class ContractInsertQuery {
      */
     @ApiModelProperty("合同编号")
     @TableField("contract_num")
+    @NotBlank(message = "合同编号不为空")
     private String contractNum;
 
 
@@ -52,6 +59,7 @@ public class ContractInsertQuery {
      */
     @ApiModelProperty("租金类型")
     @TableField("tenant_type")
+    @NotBlank(message = "租金类型不为空")
     private String tenantType;
 
     /**
@@ -59,6 +67,7 @@ public class ContractInsertQuery {
      */
     @ApiModelProperty("租金")
     @TableField("tenant_money")
+    @NotNull(message = "租金不为空")
     private Double tenantMoney;
 
     /**
@@ -66,6 +75,7 @@ public class ContractInsertQuery {
      */
     @TableField("tenant_method")
     @ApiModelProperty("租金收租方法（0固定资金，1按日收）")
+    @NotBlank(message = "租金收租方法（0固定资金，1按日收）不为空")
     private String tenantMethod;
 
 
@@ -74,6 +84,7 @@ public class ContractInsertQuery {
      */
     @ApiModelProperty("租金单价")
     @TableField("tenant_unit_price")
+    @NotNull(message = "租金单价不为空")
     private Double tenantUnitPrice;
 
     /**
@@ -81,6 +92,7 @@ public class ContractInsertQuery {
      */
     @ApiModelProperty("管理费单价")
     @TableField("manage_unit_price")
+    @NotNull(message = "管理费单价不为空")
     private Double manageUnitPrice;
 
 
@@ -89,6 +101,7 @@ public class ContractInsertQuery {
      */
     @ApiModelProperty("管理费类型")
     @TableField("manage_money_type")
+    @NotBlank(message = "管理费类型不为空")
     private String manageMoneyType;
 
     /**
@@ -96,6 +109,7 @@ public class ContractInsertQuery {
      */
     @ApiModelProperty("管理费")
     @TableField("manage_money")
+    @NotNull(message = "管理费不为空")
     private Double manageMoney;
 
     /**
@@ -103,6 +117,7 @@ public class ContractInsertQuery {
      */
     @TableField("manage_method")
     @ApiModelProperty("管理费收取方法（0固定管理费，1按日收）")
+    @NotBlank(message = "管理费收取方法（0固定管理费，1按日收）不为空")
     private String manageMethod;
 
     /**
@@ -110,6 +125,7 @@ public class ContractInsertQuery {
      */
     @ApiModelProperty("当次抵押支付")
     @TableField("mortgage_pay")
+    @NotNull(message = "当次抵押支付不为空")
     private Double mortgagePay;
 
     /**
@@ -117,6 +133,7 @@ public class ContractInsertQuery {
      */
     @ApiModelProperty("抵押月数")
     @TableField("mortgage_month")
+    @NotNull(message = "抵押月数不为空")
     private Integer mortgageMonth;
 
     /**
@@ -124,6 +141,8 @@ public class ContractInsertQuery {
      */
     @TableField("over_time")
     @ApiModelProperty("结束时间")
+    @NotNull(message = "结束时间不为空")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime overTime;
 
     /**
@@ -131,6 +150,8 @@ public class ContractInsertQuery {
      */
     @ApiModelProperty("开始时间")
     @TableField("start_time")
+    @NotNull(message = "开始时间不为空")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime startTime;
 
 
@@ -140,6 +161,7 @@ public class ContractInsertQuery {
      */
     @ApiModelProperty("日租金")
     @TableField("daily_rent")
+    @NotNull(message = "日租金不为空")
     private Double dailyRent;
 
     /**
@@ -147,6 +169,7 @@ public class ContractInsertQuery {
      */
     @ApiModelProperty("月租金")
     @TableField("month_rent")
+    @NotNull(message = "月租金不为空")
     private Double monthRent;
 
     /**
@@ -154,6 +177,7 @@ public class ContractInsertQuery {
      */
     @TableField("daily_fee")
     @ApiModelProperty("日管理费")
+    @NotNull(message = "日管理费不为空")
     private Double dailyFee;
 
     /**
@@ -161,6 +185,7 @@ public class ContractInsertQuery {
      */
     @TableField("month_fee")
     @ApiModelProperty("月管理费")
+    @NotNull(message = "月管理费不为空")
     private Double monthFee;
 
     /**
@@ -168,6 +193,8 @@ public class ContractInsertQuery {
      */
     @TableField("date_sign")
     @ApiModelProperty("签订日期")
+    @NotNull(message = "签订日期不为空")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime dateSign;
 
 
@@ -177,6 +204,7 @@ public class ContractInsertQuery {
      */
     @TableField("remark")
     @ApiModelProperty("备注")
+    @NotBlank(message = "备注不为空")
     private String remark;
 
 }

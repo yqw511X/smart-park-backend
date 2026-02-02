@@ -9,10 +9,13 @@ import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Building;
 import com.ruoyi.smartpart.domain.entity.Room;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.smartpart.domain.query.room.MyRoomQuery;
 import com.ruoyi.smartpart.domain.query.room.RoomCreate;
 import com.ruoyi.smartpart.domain.query.room.RoomQuery;
 import com.ruoyi.smartpart.domain.query.room.RoomStatusUpdateQuery;
 import com.ruoyi.smartpart.domain.query.room.RoomUpdateQuery;
+import com.ruoyi.smartpart.domain.vo.room.MyRoomVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomDetailVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomListVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomRecordVo;
@@ -66,6 +69,28 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
         Page<RoomListVo> page = new Page<>(pageParam.getPageNum(),pageParam.getPageSize());
 
         return roomMapper.getPageList(qw, page);
+    }
+
+    @Override
+    public Page<MyRoomVo> getMyRoomList(MyRoomQuery query, PageParam pageParam) {
+        // 条件构造器
+        QueryWrapper<MyRoomVo> qw = Wrappers.query();
+        // 只能查询自己的申请记录
+        qw.eq("ta.tenant_id", SecurityUtils.getUserId());
+        // 只查询已上架的房间
+        qw.eq("r.status", "1");
+
+        // 搜索条件
+        qw.like(StringUtils.isNotNull(query.getRoomName()), "r.room_name", query.getRoomName());
+        qw.like(StringUtils.isNotNull(query.getBuildingName()), "b.building_name", query.getBuildingName());
+        qw.like(StringUtils.isNotNull(query.getParkName()), "r.park_name", query.getParkName());
+
+        qw.orderByDesc("ta.apply_time");
+
+        // 分页对象
+        Page<MyRoomVo> page = new Page<>(pageParam.getPageNum(), pageParam.getPageSize());
+
+        return roomMapper.getMyRoomList(qw, page);
     }
 
     @Override

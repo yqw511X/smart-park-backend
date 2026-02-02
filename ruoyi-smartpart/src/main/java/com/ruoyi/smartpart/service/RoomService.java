@@ -3,10 +3,12 @@ package com.ruoyi.smartpart.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.ruoyi.smartpart.domain.query.room.MyRoomQuery;
 import com.ruoyi.smartpart.domain.query.room.RoomCreate;
 import com.ruoyi.smartpart.domain.query.room.RoomQuery;
 import com.ruoyi.smartpart.domain.query.room.RoomStatusUpdateQuery;
 import com.ruoyi.smartpart.domain.query.room.RoomUpdateQuery;
+import com.ruoyi.smartpart.domain.vo.room.MyRoomVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomDetailVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomListVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomRecordVo;
@@ -30,6 +32,14 @@ public interface RoomService extends IService<Room> {
      * @return 分页数据
      */
     Page<RoomListVo> getPageList(RoomQuery query, PageParam pageParam);
+
+    /**
+     * 获取租户我的房间分页列表
+     * @param query 查询参数
+     * @param pageParam 分页参数
+     * @return 分页数据
+     */
+    Page<MyRoomVo> getMyRoomList(MyRoomQuery query, PageParam pageParam);
 
     /**
      * 新增房间

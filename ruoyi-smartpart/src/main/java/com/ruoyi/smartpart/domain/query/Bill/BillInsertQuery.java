@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 
 
 @Data
-@ApiModel(value = "Bill对象", description = "")
+@ApiModel(value = "Bill新增对象", description = "新增")
 public class BillInsertQuery implements Serializable {
 
     private static final long serialVersionUID = 1L;

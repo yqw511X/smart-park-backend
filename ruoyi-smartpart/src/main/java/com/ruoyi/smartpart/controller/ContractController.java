@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.TenantBody;
+import com.ruoyi.smartpart.domain.entity.Bill;
 import com.ruoyi.smartpart.domain.entity.Contract;
 import com.ruoyi.smartpart.domain.entity.LeaseCancellation;
 import com.ruoyi.smartpart.domain.entity.Room;
@@ -37,6 +38,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.validation.constraints.Min;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -105,7 +107,7 @@ public class ContractController extends BaseController {
 
     }
 
-    @ApiOperation("修改合同对象信息")
+    @ApiOperation("编辑合同")
     @PutMapping("/updata")
     public  Result<Void> contractUpdataById(@RequestBody @Validated ContractUpdataQuery contractUpdataQuery){
 
@@ -140,7 +142,7 @@ public class ContractController extends BaseController {
 
 
 
-    @ApiOperation("签订合同")
+    @ApiOperation("签订")
     @PostMapping("/sign")
     public  Result<Void> contractSignById( @RequestParam("contractId")
                                                @Min(value = 1, message = "合同ID必须大于0") Long contractId){
@@ -165,7 +167,7 @@ public class ContractController extends BaseController {
 
     }
 
-    @ApiOperation("预览合同")
+    @ApiOperation("预览")
     @GetMapping("/preview")
     public  Result<ContracPreviewtListVo> contractPreviewList(@RequestParam("contractId")
                                                            @Min(value = 1, message = "合同ID必须大于0") Long contractId){
@@ -199,7 +201,7 @@ public class ContractController extends BaseController {
 
 
 
-    @ApiOperation("改变签约合同的信息")
+    @ApiOperation("变更")
     @PutMapping("/change")
     public  Result<Void> contractChangeById(@RequestBody @Validated ContractChangeQuery contractChangeQuery){
 
@@ -281,7 +283,8 @@ public class ContractController extends BaseController {
         billInsertQuery.setTenantId(one.getTenantId());
         billInsertQuery.setDeadline(one.getDateSign());
         billInsertQuery.setDeposit(one.getMortgagePay());
-        billInsertQuery.setPayment(startTime.toString()+"-"+tenantTime.toString());
+        billInsertQuery.setPayment(startTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")).toString()+"-"
+                +tenantTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")).toString());
         billInsertQuery.setStatus("0");
         billInsertQuery.setRefundFees(leaseCancellationQuery.getRefundFees());
         billInsertQuery.setTotalPay(leaseCancellationQuery.getTotalPay());
@@ -309,7 +312,7 @@ public class ContractController extends BaseController {
 
 
     /**
-     *      容错处理 ： 如果 资产仓库 内部  资产  无法删除
+     *      容错处理 ： 如果 账单 内部  合同  无法删除
      * @param  contractIds
      * @return
      */
@@ -317,6 +320,18 @@ public class ContractController extends BaseController {
     @ApiImplicitParam(name = "contractIds",value = "合同ids",required = true)
     @DeleteMapping("/{contractIds}")
     public Result<Void> delect(@PathVariable List<Long> contractIds) {
+        for (Long contractId : contractIds) {
+            Bill one = billService.getOne(new LambdaQueryWrapper<Bill>()
+                    .eq(Bill::getContractId, contractId).eq(Bill::getDelFlag, 0));
+
+            if (one!=null){
+                return Result.fail("该合同不是无法删除,账单数据依然存在");
+            }
+
+
+        }
+
+
 
 
         return  toResult(contractService.removeByIds(contractIds));

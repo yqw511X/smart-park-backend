@@ -2,10 +2,13 @@ package com.ruoyi.smartpart.mapper;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.query.room.RoomQuery;
+import com.ruoyi.smartpart.domain.query.room.RoomQueryByContract;
 import com.ruoyi.smartpart.domain.vo.room.MyRoomVo;
+import com.ruoyi.smartpart.domain.vo.room.RoomByContractListVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomListVo;
 import com.ruoyi.smartpart.utils.PageParam;
 import org.apache.ibatis.annotations.Param;
@@ -29,4 +32,8 @@ public interface RoomMapper extends BaseMapper<Room> {
      */
     Page<MyRoomVo> getMyRoomList(@Param("ew") Wrapper<MyRoomVo> wrapper,
                                  @Param("page") Page<MyRoomVo> page);
+
+
+    Page<RoomByContractListVo> getRoomByContract(@Param("page") Page<RoomByContractListVo> page
+            , @Param(Constants.WRAPPER) Wrapper<RoomByContractListVo> wrapper);
 }

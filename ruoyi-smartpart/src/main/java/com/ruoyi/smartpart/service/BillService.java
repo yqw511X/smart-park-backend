@@ -5,6 +5,7 @@ import com.ruoyi.smartpart.domain.entity.Bill;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.ruoyi.smartpart.domain.query.Bill.BillInsertQuery;
 import com.ruoyi.smartpart.domain.query.Bill.BillQuery;
+import com.ruoyi.smartpart.domain.query.Bill.TenantBillQueryById;
 import com.ruoyi.smartpart.domain.query.Contract.ContractQuery;
 import com.ruoyi.smartpart.domain.vo.Bill.BillListVo;
 import com.ruoyi.smartpart.domain.vo.Contract.ContractListVo;
@@ -25,6 +26,6 @@ public interface BillService extends IService<Bill> {
     int insert(BillInsertQuery billInsertQuery);
 
     Page<BillListVo> getPageLists(PageParam pageParam, BillQuery billQuery);
-
+    Page<BillListVo> getPageListsByTenantId(PageParam pageParam, TenantBillQueryById billQuery);
 
 }

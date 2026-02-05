@@ -112,7 +112,7 @@ public class BillListVo {
      * 管理费应收
      */
     @TableField("manage_fee")
-    @ApiModelProperty("管理费应收")
+    @ApiModelProperty("物业管理费应收")
     private Double manageFee;
 
     /**

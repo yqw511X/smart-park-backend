@@ -1,6 +1,8 @@
 package com.ruoyi.system.mapper;
 
 import java.util.List;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Param;
 import com.ruoyi.common.core.domain.entity.SysUser;
 
@@ -26,6 +28,9 @@ public interface SysUserMapper
      * @return 用户信息集合信息
      */
     public List<SysUser> selectAllocatedList(SysUser user);
+
+
+
 
     /**
      * 根据条件分页查询未分配用户角色列表

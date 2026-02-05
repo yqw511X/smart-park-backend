@@ -3,6 +3,7 @@ package com.ruoyi.smartpart.domain.vo.Contract;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.ruoyi.common.annotation.Excel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -74,6 +75,13 @@ public class ContractListVo {
     @TableField("date_sign")
     @ApiModelProperty("签订日期")
     private LocalDateTime dateSign;
+
+    /**
+     * 电话号码
+     */
+    @TableField("phonenumber")
+    @ApiModelProperty("电话号码")
+    private String phonenumber;
 
 
 }

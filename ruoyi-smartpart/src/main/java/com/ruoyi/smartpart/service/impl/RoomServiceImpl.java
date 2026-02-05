@@ -10,15 +10,8 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Building;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.common.utils.SecurityUtils;
-import com.ruoyi.smartpart.domain.query.room.MyRoomQuery;
-import com.ruoyi.smartpart.domain.query.room.RoomCreate;
-import com.ruoyi.smartpart.domain.query.room.RoomQuery;
-import com.ruoyi.smartpart.domain.query.room.RoomStatusUpdateQuery;
-import com.ruoyi.smartpart.domain.query.room.RoomUpdateQuery;
-import com.ruoyi.smartpart.domain.vo.room.MyRoomVo;
-import com.ruoyi.smartpart.domain.vo.room.RoomDetailVo;
-import com.ruoyi.smartpart.domain.vo.room.RoomListVo;
-import com.ruoyi.smartpart.domain.vo.room.RoomRecordVo;
+import com.ruoyi.smartpart.domain.query.room.*;
+import com.ruoyi.smartpart.domain.vo.room.*;
 import com.ruoyi.smartpart.mapper.BuildingMapper;
 import com.ruoyi.smartpart.mapper.RoomMapper;
 import com.ruoyi.smartpart.mapper.RoomRecordMapper;
@@ -91,6 +84,22 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
         Page<MyRoomVo> page = new Page<>(pageParam.getPageNum(), pageParam.getPageSize());
 
         return roomMapper.getMyRoomList(qw, page);
+    }
+
+    @Override
+    public Page<RoomByContractListVo> getRoomByContract(PageParam pageParam, RoomQueryByContract roomQueryByContract) {
+        // 分页对象
+        Page<RoomByContractListVo> page = new Page<>(pageParam.getPageNum(), pageParam.getPageSize());
+
+        // 条件构造器
+        QueryWrapper<RoomByContractListVo> qw = Wrappers.query();
+        // 搜索条件
+        qw.like(StringUtils.isNotNull(roomQueryByContract.getRoomName()), "r.room_name", roomQueryByContract.getRoomName());
+        qw.like(StringUtils.isNotNull(roomQueryByContract.getBuildingName()), "b.building_name", roomQueryByContract.getBuildingName());
+
+        return roomMapper.getRoomByContract(page,qw);
+
+
     }
 
     @Override

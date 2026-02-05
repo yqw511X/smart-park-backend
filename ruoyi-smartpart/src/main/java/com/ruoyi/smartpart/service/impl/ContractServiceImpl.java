@@ -8,13 +8,11 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Contract;
 import com.ruoyi.smartpart.domain.entity.Room;
-import com.ruoyi.smartpart.domain.query.Contract.ContractChangeQuery;
-import com.ruoyi.smartpart.domain.query.Contract.ContractInsertQuery;
-import com.ruoyi.smartpart.domain.query.Contract.ContractQuery;
-import com.ruoyi.smartpart.domain.query.Contract.ContractUpdataQuery;
+import com.ruoyi.smartpart.domain.query.Contract.*;
 import com.ruoyi.smartpart.domain.vo.Contract.ContracPreviewtListVo;
 import com.ruoyi.smartpart.domain.vo.Contract.ContractInsertVo;
 import com.ruoyi.smartpart.domain.vo.Contract.ContractListVo;
+import com.ruoyi.smartpart.domain.vo.Contract.TenantListVo;
 import com.ruoyi.smartpart.mapper.ContractMapper;
 import com.ruoyi.smartpart.mapper.RoomMapper;
 import com.ruoyi.smartpart.mapping.ContractMapping;
@@ -53,24 +51,24 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
 
         //获取构造器对象
         QueryWrapper<Contract> qw= Wrappers.query();
-        qw.like(StringUtils.isNotEmpty(contractQuery.getContractName()),"contract_name",
+        qw.like(StringUtils.isNotEmpty(contractQuery.getContractName()),"t1.contract_name",
                 contractQuery.getContractName());
-        qw.like(StringUtils.isNotEmpty(contractQuery.getStatus()),"status",
+        qw.like(StringUtils.isNotEmpty(contractQuery.getStatus()),"t1.status",
                 contractQuery.getStatus());
 
 
 
-        qw.like(StringUtils.isNotEmpty(contractQuery.getContractNum()),"contract_num",
+        qw.like(StringUtils.isNotEmpty(contractQuery.getContractNum()),"t1.contract_num",
                 contractQuery.getContractNum());
         String nickName = contractQuery.getNickName();
         if (nickName != null && !nickName.isEmpty()) {
             Long userId = sysUserMapper.selectUserByNickName(nickName).getUserId();
 
         if(userId!= null){
-        qw.eq("tenant_id", userId);
+        qw.eq("t1.tenant_id", userId);
         }
         }
-        qw.eq("del_flag", 0);
+        qw.eq("t1.del_flag", 0);
 
         return contractMapper.getPageLists(page, qw);
 
@@ -78,6 +76,22 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
 
     }
 
+    @Override
+    public Page<TenantListVo> getPageTenantLists(PageParam pageParam, TenantListQuery tenantListQuery) {
+        // 获取分页对象
+        Page<TenantListVo> page=new Page<>(pageParam.getPageNum(),pageParam.getPageSize());
+        //获取构造器对象
+        QueryWrapper<SysUser> qw= Wrappers.query();
+
+        qw.like(StringUtils.isNotEmpty(tenantListQuery.getNickName()),"t1.nick_name",
+                tenantListQuery.getNickName());
+        qw.eq(StringUtils.isNotEmpty(tenantListQuery.getPhonenumber()),"t1.phonenumber",
+                tenantListQuery.getPhonenumber());
+        qw.eq("t1.del_flag", 0);
+
+        return contractMapper.getPageTenantLists(page,qw);
+
+    }
 
 
     /**

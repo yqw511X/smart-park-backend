@@ -3,15 +3,9 @@ package com.ruoyi.smartpart.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.ruoyi.smartpart.domain.query.room.MyRoomQuery;
-import com.ruoyi.smartpart.domain.query.room.RoomCreate;
-import com.ruoyi.smartpart.domain.query.room.RoomQuery;
-import com.ruoyi.smartpart.domain.query.room.RoomStatusUpdateQuery;
-import com.ruoyi.smartpart.domain.query.room.RoomUpdateQuery;
-import com.ruoyi.smartpart.domain.vo.room.MyRoomVo;
-import com.ruoyi.smartpart.domain.vo.room.RoomDetailVo;
-import com.ruoyi.smartpart.domain.vo.room.RoomListVo;
-import com.ruoyi.smartpart.domain.vo.room.RoomRecordVo;
+import com.ruoyi.smartpart.domain.query.Bill.BillQuery;
+import com.ruoyi.smartpart.domain.query.room.*;
+import com.ruoyi.smartpart.domain.vo.room.*;
 import com.ruoyi.smartpart.utils.PageParam;
 
 import java.util.List;
@@ -40,6 +34,15 @@ public interface RoomService extends IService<Room> {
      * @return 分页数据
      */
     Page<MyRoomVo> getMyRoomList(MyRoomQuery query, PageParam pageParam);
+
+
+    /**
+     * 获取合同模块新增功能下的房间分页列表
+     * @param pageParam
+     * @param roomQueryByContract
+     * @return
+     */
+    Page<RoomByContractListVo> getRoomByContract(PageParam pageParam, RoomQueryByContract roomQueryByContract);
 
     /**
      * 新增房间

@@ -11,4 +11,5 @@ public interface SysUserMapping {
 
     TenantBody toPreview(SysUser sysUser);
 
+
 }

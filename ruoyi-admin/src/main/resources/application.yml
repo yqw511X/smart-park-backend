@@ -138,3 +138,14 @@ xss:
     # 匹配链接
     urlPatterns: /system/*,/monitor/*,/tool/*
 
+# application.yml
+alipay:
+    app-id: 9021000159691675 # 你的沙箱 AppID
+    app-private-key: "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCDB/U2Td+QRyOxZG1aBrKadFrV2R3CKy9JrvOITRsWa1ZsFW0wLXgH4+S0a5+gB3UILBYGTce0/XSGCRN+M+QeKks8RQ0iSLXOuFnviD6ZlBZ/M/H63s2InKxyootm+qZUTsrB90l5xzf4WDVbk1R/b90YoS1DzVAjq0Z1o7i2ww4B8I+8iZGqhU+nqKnYv6Ngtr4ebwjSdpq8HjjcnZBL3/AT2DyvrF7GKfS5s+ekDwsPtmGHZ8qvSiR6EfsI90UYQC7aUihYnAoMzw4u88c19sGqJos6833wOPqN3AaKiHhBxExIQGnpeNjntuKUVFkXcknmY7xrIyCcbfUkRYu/AgMBAAECggEAD51pKXmKROVVaZRwO6REsIdhM87V7we6cOt6dinKKpfMCsFa67zfawFLhfy1XxrEZZ7rWQD35ae2tSprukRw0O91W89Wy1ki4Wmyvgrceuzc6XfFRII8uCUDn/2i4zjHjZB+NTNE/FAzaVMJuMoL7cvk60R54nSbMkT89pP2NUFJwFp6ul4/Rg1/UH7Ejyf2PMOBzS0OqxUZu8+fydtRvBCrXEEkAYgDmbbe/1a8os6HTQPKgisuI9a8nRNL4ntLwdADwMnQfNqY0re7QE2H/0I8gi0mgSQPLIAWdkk+8Zah1TZhklp8++03w1yCfkGmzE2d+HiX4+UFi8mwaqVsEQKBgQC+g1a4zrbzMx4y0FaoUfs96TYlIVMMXGHyrX6KfBfUyyLQ18hMMg7YkTSJVAxsQIq/kWAZr1UY/dFMo3xYMpHUoxmc+sNz9Qk8HtgXhtcD58PEclRQD5cFRXFgILiEOjrc7kFL+tjcC9/7Y2n+RlNaxRYmcYGi8VBjtisvGMGgZQKBgQCwElvaT2e1EuDwMnEcaEQfCOqE5+gBLUEkleOLtuPiueQlsUL/amgO5u4vVwsx6hEsXnDIAl4TE9gl7DilEt3cENsgwtuPp7eXq7vlzrMkCqr3TezTL7wsmkiWewveQ0VuW/YouhiUaF/oDW/F3HRW0zs4TQGOFfM0+SqTjhwvUwKBgQCjyViKQ7WHuj/RIcoOpYShQlk5bL/wVZAjycKLnooCeK2y7ICX+UVILPYExoxzmL1wWrRLALDhbn09LSRe0wMK0znW+sOEcnqBBGd1OoiqI9vrjPstZWnJr1z8bsUTcNhgTjk28C72ZwMmJd7fK2jIFb6oSFdSVbJuNxRDRj5Y/QKBgQCuAXbFSbQ0P3QN7cvbRzALe8RJlOa0QwUeIwO+EAEnEI9osMaFpaMxFwhNwLhPnANc1fifsbdHI1V6JPnWKc8YrY/h0LEsR5QpUI9hjeV8uQ49WcWy8HoHmnIiRXh1MAZuCnQ7y65+/KfLrXvJDxXquNbNzUy8HvU8ZQKu0MMKAQKBgEddujK+kfQV+Zft22Ty+cq9byjnDTAr4G5m4lF30GIPFR/JAidNZmSMYrUPDf7EFP44oCQxkTP/6OcOkOUMG+Mq0BnzEhfO4nOn22vsRyCKIpXZx33HbEAJB6S9iR1aDT4G5beTSlDfUnAgfgN6Z7H6a9Hs9cRecy/fQ5I9f31+" # 你的应用私钥
+    alipay-public-key: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA10WRRj6fNiCEy9543HuGIPa7x00Oway5zXU3DcoqTrqNHeWG0DBWTPsuExmcbs8/Fb82IArkQbxBQqhCrpQkRNbEePkudI/mli1B8NsyQfeAKYeXECsIrPCvEcIlOZaCvfkUSfCgvwdL1ZTgRboDBQo6VbTWNyZERIaYWyOfEZ0rCql+ySfBl4icTIXdisYdfPDcQbF2X4+n/IgfMSwdYp6T1hiRN2khrCZam8ayes1ulJtAxqDPUYIEEuFGKfBR6bY8+mA+bA8L+41gUl3JlElTC1hzpndNBdTbBHvIYEsnhD1RygJmw8cGhAOSAmModHtA4iyCz0YKEw9LkFuHsQIDAQAB" # 支付宝公钥
+    gateway-url: "https://openapi-sandbox.dl.alipaydev.com/gateway.do" # 沙箱网关
+    notify-url: "http://n769ee24.natappfree.cc/api/alipay/toSuccess" # 异步通知地址 (公网)
+    return-url: "http://localhost:11345/api/alipay/toSuccess" # 同步通知地址 (前端页面)
+    charset: "UTF-8"
+    format: "JSON"
+    sign-type: "RSA2"

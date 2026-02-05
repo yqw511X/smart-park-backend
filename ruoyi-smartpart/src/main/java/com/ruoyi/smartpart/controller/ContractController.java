@@ -11,8 +11,11 @@ import com.ruoyi.smartpart.domain.entity.LeaseCancellation;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.query.Bill.BillInsertQuery;
 import com.ruoyi.smartpart.domain.query.Contract.*;
+import com.ruoyi.smartpart.domain.query.room.RoomQueryByContract;
 import com.ruoyi.smartpart.domain.vo.Contract.ContracPreviewtListVo;
 import com.ruoyi.smartpart.domain.vo.Contract.ContractListVo;
+import com.ruoyi.smartpart.domain.vo.Contract.TenantListVo;
+import com.ruoyi.smartpart.domain.vo.room.RoomByContractListVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomPreviewVo;
 import com.ruoyi.smartpart.mapping.ContractMapping;
 import com.ruoyi.smartpart.mapping.LeaseCancellationMapping;
@@ -81,6 +84,45 @@ public class ContractController extends BaseController {
         return PageDTO.of(page,ContractListVo.class);
 
     }
+
+
+
+
+    @ApiOperation( "分页查询新增功能下的租户信息列表")
+    @GetMapping("/insert/tenantList")
+    public PageDTO<TenantListVo> tenantList(@Validated PageParam pageParam,
+                                            TenantListQuery tenantListQuery){
+
+
+
+
+
+        Page<TenantListVo> page = contractService.getPageTenantLists(pageParam, tenantListQuery);
+
+
+        return PageDTO.of(page,TenantListVo.class);
+
+    }
+
+
+
+    @ApiOperation( "分页查询新增功能下的房间信息列表")
+    @GetMapping("/insert/roomList")
+    public PageDTO<RoomByContractListVo> roomList(@Validated PageParam pageParam,
+                                                  RoomQueryByContract roomQueryByContract){
+
+
+
+
+
+        Page<RoomByContractListVo> page = roomService.getRoomByContract(pageParam, roomQueryByContract);
+
+
+        return PageDTO.of(page,RoomByContractListVo.class);
+
+    }
+
+
 
     @PostMapping
     @ApiOperation("新增合同对象")

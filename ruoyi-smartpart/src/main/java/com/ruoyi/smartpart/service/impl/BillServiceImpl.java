@@ -8,6 +8,7 @@ import com.ruoyi.smartpart.domain.entity.Bill;
 import com.ruoyi.smartpart.domain.entity.Contract;
 import com.ruoyi.smartpart.domain.query.Bill.BillInsertQuery;
 import com.ruoyi.smartpart.domain.query.Bill.BillQuery;
+import com.ruoyi.smartpart.domain.query.Bill.TenantBillQueryById;
 import com.ruoyi.smartpart.domain.vo.Bill.BillListVo;
 import com.ruoyi.smartpart.domain.vo.Contract.ContractListVo;
 import com.ruoyi.smartpart.mapper.BillMapper;
@@ -83,9 +84,9 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
                     .lt("t2.create_time", endTime.plusNanos(1)); // time < 2026-02-28 23:59:59.000000001 (或者使用 le(endTime))
         }
 
-        qw.eq(StringUtils.isNotEmpty(billQuery.getStatus()),"t2.status",
+        qw.eq(StringUtils.isNotEmpty(billQuery.getStatus()),"t1.status",
                 billQuery.getStatus());
-        qw.eq(StringUtils.isNotEmpty(billQuery.getOverdue()),"t2.overdue",
+        qw.eq(StringUtils.isNotEmpty(billQuery.getOverdue()),"t1.overdue",
                 billQuery.getOverdue());
 
 
@@ -93,6 +94,43 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
     }
 
 
+
+    //    租户端下的账单查询
+    @Override
+    public Page<BillListVo> getPageListsByTenantId(PageParam pageParam, TenantBillQueryById billQuery) {
+        // 获取分页对象
+        Page<BillListVo> page=new Page<>(pageParam.getPageNum(),pageParam.getPageSize());
+
+
+        //获取构造器对象
+        QueryWrapper<Bill> qw = Wrappers.query();
+
+
+        qw.like(StringUtils.isNotEmpty(billQuery.getContractNum()),"t3.contract_num",
+                billQuery.getContractNum());
+        YearMonth contractYearMonth = billQuery.getContractYearMonth();
+
+        LocalDateTime startTime = null;
+        LocalDateTime endTime = null;
+        if (contractYearMonth!=null){
+
+            startTime = contractYearMonth.atDay(1).atStartOfDay(); // LocalDateTime: 2026-02-01T00:00
+            // 获取年月的最后一天 23:59:59
+            endTime = contractYearMonth.atEndOfMonth().atTime(LocalTime.MAX); // LocalDateTime: 2026-02-28T23:59/ 转换为 LocalDateTime，时间部分为 23:59:59.999999999
+
+            // 3. 构建 QueryWrapper 查询条件
+            qw.ge("t2.create_time", startTime) // time >= 2026-02-01 00:00:00
+                    .lt("t2.create_time", endTime.plusNanos(1)); // time < 2026-02-28 23:59:59.000000001 (或者使用 le(endTime))
+        }
+
+        qw.eq(StringUtils.isNotEmpty(billQuery.getStatus()),"t1.status",
+                billQuery.getStatus());
+        qw.eq(StringUtils.isNotEmpty(billQuery.getOverdue()),"t1.overdue",
+                billQuery.getOverdue());
+        qw.eq("t2.user_id", billQuery.getTenantId());
+
+        return billMapper.getPageLists(page, qw);
+    }
 
 
 }

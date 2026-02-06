@@ -33,8 +33,10 @@
 
     <select id="getMyRoomList" resultType="com.ruoyi.smartpart.domain.vo.room.MyRoomVo">
         SELECT
+            ta.id AS application_id,
             r.park_name,
             r.room_name,
+            r.room_id,
             b.building_name,
             f.floor_name,
             r.area,
@@ -42,7 +44,8 @@
             r.tenant_money_type,
             ta.apply_time,
             ta.status AS approval_status,
-            r.tenant_status,
+            r.user_id AS room_user_id,
+            r.tenant_status AS room_tenant_status,
             ta.start_time,
             ta.end_time
         FROM

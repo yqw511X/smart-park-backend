@@ -7,13 +7,13 @@ import com.ruoyi.smartpart.service.RoomService;
 import com.ruoyi.smartpart.utils.BaseController;
 import com.ruoyi.smartpart.utils.PageDTO;
 import com.ruoyi.smartpart.utils.PageParam;
+import com.ruoyi.smartpart.utils.Result;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 租户端-我的房间
@@ -31,5 +31,12 @@ public class TenantRoomController extends BaseController {
     public PageDTO<MyRoomVo> getMyRoomList(MyRoomQuery query, @Validated PageParam pageParam) {
         Page<MyRoomVo> pageList = roomService.getMyRoomList(query, pageParam);
         return PageDTO.of(pageList, MyRoomVo.class);
+    }
+
+    @ApiOperation("取消申请")
+    @PutMapping("/cancel/{applicationId}")
+    @ApiImplicitParam(name = "applicationId",value = "房间申请记录id")
+    public Result<Void> cancelApplication(@PathVariable Long applicationId) {
+        return toResult(roomService.cancelApplication(applicationId));
     }
 }

@@ -80,6 +80,13 @@ public interface RoomService extends IService<Room> {
     Integer updateStatus(RoomStatusUpdateQuery query);
 
     /**
+     * 取消房间申请
+     * @param applicationId 申请id
+     * @return 影响行数
+     */
+    Integer cancelApplication(Long applicationId);
+
+    /**
      * 获取房间记录列表
      * @param roomId 房间id
      * @return 房间记录列表

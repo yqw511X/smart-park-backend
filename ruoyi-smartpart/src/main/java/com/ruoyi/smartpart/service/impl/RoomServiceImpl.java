@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ruoyi.common.constant.RoomApplicationConstants;
+import com.ruoyi.common.constant.RoomConstants;
 import com.ruoyi.common.constant.SqlConstants;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
@@ -15,6 +17,8 @@ import com.ruoyi.smartpart.domain.vo.room.*;
 import com.ruoyi.smartpart.mapper.BuildingMapper;
 import com.ruoyi.smartpart.mapper.RoomMapper;
 import com.ruoyi.smartpart.mapper.RoomRecordMapper;
+import com.ruoyi.smartpart.domain.entity.TenantApplication;
+import com.ruoyi.smartpart.mapper.TenantApplicationMapper;
 import com.ruoyi.smartpart.mapping.RoomMapping;
 import com.ruoyi.smartpart.service.RoomService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -45,6 +49,9 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
     @Autowired
     private RoomRecordMapper roomRecordMapper;
 
+    @Autowired
+    private TenantApplicationMapper tenantApplicationMapper;
+
     @Override
     public Page<RoomListVo> getPageList(RoomQuery query, PageParam pageParam) {
         //条件构造器对象
@@ -71,7 +78,9 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
         // 只能查询自己的申请记录
         qw.eq("ta.tenant_id", SecurityUtils.getUserId());
         // 只查询已上架的房间
-        qw.eq("r.status", "1");
+        qw.eq("r.status", RoomConstants.SHELVES);
+        // 排除已取消的申请 (状态为 3)
+        qw.ne("ta.status", RoomApplicationConstants.CANCELLED);
 
         // 搜索条件
         qw.like(StringUtils.isNotNull(query.getRoomName()), "r.room_name", query.getRoomName());
@@ -79,11 +88,26 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
         qw.like(StringUtils.isNotNull(query.getParkName()), "r.park_name", query.getParkName());
 
         qw.orderByDesc("ta.apply_time");
+        qw.eq("ta.del_flag", SqlConstants.EXIST);
 
         // 分页对象
         Page<MyRoomVo> page = new Page<>(pageParam.getPageNum(), pageParam.getPageSize());
 
-        return roomMapper.getMyRoomList(qw, page);
+        Page<MyRoomVo> resultPage = roomMapper.getMyRoomList(qw, page);
+        //处理房屋状态逻辑
+        Long currentUserId = SecurityUtils.getUserId();
+        resultPage.getRecords().forEach(vo -> {
+            // 如果房间是在租状态(1)，且在租用户ID等于当前登录用户ID，则显示为在租(1)，否则显示为未租(2)/退租(1)
+            if (RoomConstants.RENT.equals(vo.getRoomTenantStatus()) && currentUserId.equals(vo.getRoomUserId())) {
+                vo.setTenantStatus("1");
+            } else if( vo.getApprovalStatus().equals(RoomApplicationConstants.APPROVED) && !currentUserId.equals(vo.getRoomUserId())){
+                vo.setTenantStatus("0");
+            } else {
+                vo.setTenantStatus("2");
+            }
+        });
+
+        return resultPage;
     }
 
     @Override
@@ -150,6 +174,25 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
         room.setRoomId(query.getRoomId());
         room.setStatus(query.getStatus());
         return roomMapper.updateById(room);
+    }
+
+    @Override
+    public Integer cancelApplication(Long applicationId) {
+        TenantApplication application = tenantApplicationMapper.selectById(applicationId);
+        if (application == null) {
+            throw new ServiceException("申请不存在");
+        }
+        // 校验是否是本人的申请
+        if (!Objects.equals(application.getTenantId(), SecurityUtils.getUserId())) {
+            throw new ServiceException("无权操作他人申请");
+        }
+        // 只有待审批状态可以取消
+        if (!RoomApplicationConstants.PENDING_APPROVAL.equals(application.getStatus())) {
+            throw new ServiceException("当前状态不可取消");
+        }
+
+        application.setStatus(RoomApplicationConstants.CANCELLED); // 设置为已取消
+        return tenantApplicationMapper.updateById(application);
     }
 
     @Override

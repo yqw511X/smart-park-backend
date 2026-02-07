@@ -35,6 +35,14 @@ public interface RoomService extends IService<Room> {
      */
     Page<MyRoomVo> getMyRoomList(MyRoomQuery query, PageParam pageParam);
 
+    /**
+     * 获取首页房间列表
+     * @param query 查询参数
+     * @param pageParam 分页参数
+     * @return 分页数据
+     */
+    Page<HomeRoomVo> getHomeRoomList(HomeRoomQuery query, PageParam pageParam);
+
 
     /**
      * 获取合同模块新增功能下的房间分页列表

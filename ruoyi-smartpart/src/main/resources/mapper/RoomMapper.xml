@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.smartpart.mapper.RoomMapper">
-    <select id="getPageList" resultType="roomListVo">
+    <select id="getPageList" resultType="com.ruoyi.smartpart.domain.vo.room.RoomListVo">
         SELECT
             r.park_name,
             r.room_id,
@@ -16,6 +16,32 @@
             r.tenant_money_type,
             r.create_time,
             r.status
+        FROM
+            room AS r
+        LEFT JOIN
+            floor AS f
+        ON
+            f.floor_id = r.floor_id AND
+            f.del_flag = 0
+        LEFT JOIN
+            building AS b
+        ON
+            b.building_id = f.building_id AND
+            b.del_flag = 0
+        ${ew.customSqlSegment}
+    </select>
+
+    <select id="getHomeRoomList" resultType="com.ruoyi.smartpart.domain.vo.room.HomeRoomVo">
+        SELECT
+            r.park_name,
+            r.room_id,
+            r.room_name,
+            b.building_name,
+            f.floor_name,
+            r.area,
+            r.tenant_status,
+            r.tenant_money,
+            r.tenant_money_type
         FROM
             room AS r
         LEFT JOIN

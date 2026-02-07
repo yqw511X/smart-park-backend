@@ -72,6 +72,27 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
     }
 
     @Override
+    public Page<HomeRoomVo> getHomeRoomList(HomeRoomQuery query, PageParam pageParam) {
+        // 条件构造器
+        QueryWrapper<HomeRoomVo> qw = Wrappers.query();
+        qw.eq("r.del_flag", SqlConstants.EXIST);
+        // 只查询已上架的房间
+        qw.eq("r.status", RoomConstants.SHELVES);
+
+        // 搜索条件
+        qw.like(StringUtils.isNotEmpty(query.getRoomName()), "r.room_name", query.getRoomName());
+        qw.like(StringUtils.isNotEmpty(query.getBuildingName()), "b.building_name", query.getBuildingName());
+        qw.like(StringUtils.isNotEmpty(query.getParkName()), "r.park_name", query.getParkName());
+
+        qw.orderByDesc("r.create_time");
+
+        // 分页对象
+        Page<HomeRoomVo> page = new Page<>(pageParam.getPageNum(), pageParam.getPageSize());
+
+        return roomMapper.getHomeRoomList(qw, page);
+    }
+
+    @Override
     public Page<MyRoomVo> getMyRoomList(MyRoomQuery query, PageParam pageParam) {
         // 条件构造器
         QueryWrapper<MyRoomVo> qw = Wrappers.query();

@@ -2,6 +2,7 @@ package com.ruoyi.smartpart.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.smartpart.domain.query.room.MyRoomQuery;
+import com.ruoyi.smartpart.domain.vo.Contract.ContracPreviewtListVo;
 import com.ruoyi.smartpart.domain.vo.room.MyRoomVo;
 import com.ruoyi.smartpart.service.RoomService;
 import com.ruoyi.smartpart.utils.BaseController;
@@ -38,5 +39,12 @@ public class TenantRoomController extends BaseController {
     @ApiImplicitParam(name = "applicationId",value = "房间申请记录id")
     public Result<Void> cancelApplication(@PathVariable Long applicationId) {
         return toResult(roomService.cancelApplication(applicationId));
+    }
+
+    @ApiOperation("合同详情-待写")
+    @PutMapping("/contract/{roomId}")
+    @ApiImplicitParam(name = "roomId",value = "房间id")
+    public Result<ContracPreviewtListVo> getContractDetail(){
+        return new Result<>();
     }
 }

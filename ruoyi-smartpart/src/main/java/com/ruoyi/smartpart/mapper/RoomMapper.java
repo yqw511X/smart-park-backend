@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.query.room.RoomQuery;
 import com.ruoyi.smartpart.domain.query.room.RoomQueryByContract;
+import com.ruoyi.smartpart.domain.vo.room.HomeRoomVo;
 import com.ruoyi.smartpart.domain.vo.room.MyRoomVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomByContractListVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomListVo;
@@ -23,6 +24,15 @@ public interface RoomMapper extends BaseMapper<Room> {
      */
     Page<RoomListVo> getPageList(@Param("ew") Wrapper<RoomListVo> wrapper,
                                  @Param("page") Page<RoomListVo> page);
+
+    /**
+     * 获取首页房间列表
+     * @param wrapper 条件构造器
+     * @param page 分页构造器
+     * @return 分页列表
+     */
+    Page<HomeRoomVo> getHomeRoomList(@Param("ew") Wrapper<HomeRoomVo> wrapper,
+                                     @Param("page") Page<HomeRoomVo> page);
 
     /**
      * 获取租户我的房间分页列表

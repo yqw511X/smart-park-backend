@@ -8,8 +8,10 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.entity.TenantApplication;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationSaveQuery;
+import com.ruoyi.smartpart.domain.query.TenantApplication.TenantInfoCheckQuery;
 import com.ruoyi.smartpart.mapper.RoomMapper;
 import com.ruoyi.smartpart.mapper.TenantApplicationMapper;
+import com.ruoyi.smartpart.mapping.TenantApplicationMapping;
 import com.ruoyi.smartpart.service.TenantApplicationService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,17 +63,34 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
         }
 
         // 4. 保存申请信息
-        TenantApplication application = new TenantApplication();
-        application.setRoomId(saveQuery.getRoomId());
+        TenantApplication application = TenantApplicationMapping.INSTANCE.toEntity(saveQuery);
         application.setTenantId(userId);
-        application.setStartTime(saveQuery.getStartTime());
-        application.setEndTime(saveQuery.getEndTime());
         application.setApplyTime(LocalDateTime.now());
         application.setStatus(RoomApplicationConstants.PENDING_APPROVAL);
-        application.setRemark(saveQuery.getRemark());
         application.setCreateBy(SecurityUtils.getUsername());
         application.setCreateTime(LocalDateTime.now());
 
         return tenantApplicationMapper.insert(application);
+    }
+
+    @Override
+    public void checkLeaseStatus(TenantInfoCheckQuery checkQuery) {
+        Long userId = SecurityUtils.getUserId();
+
+        // 1. 校验是否处于【在租】状态
+        LambdaQueryWrapper<Room> roomLqw = new LambdaQueryWrapper<>();
+        roomLqw.eq(Room::getUserId, userId);
+        roomLqw.eq(Room::getTenantStatus, RoomConstants.RENT);
+        if (roomMapper.selectCount(roomLqw) > 0) {
+            throw new ServiceException("当前您尚有房源处于未退租状态，故暂时无法进行新房屋的租赁事宜");
+        }
+
+        // 2. 校验是否处于【未租】状态且有租赁申请（待审批）
+        LambdaQueryWrapper<TenantApplication> applyLqw = new LambdaQueryWrapper<>();
+        applyLqw.eq(TenantApplication::getTenantId, userId);
+        applyLqw.eq(TenantApplication::getStatus, RoomApplicationConstants.PENDING_APPROVAL);
+        if (tenantApplicationMapper.selectCount(applyLqw) > 0) {
+            throw new ServiceException("当前您尚有房源处于申请租赁状态，故暂时无法进行新房屋的租赁事宜");
+        }
     }
 }

@@ -9,9 +9,10 @@ import com.ruoyi.common.constant.RoomConstants;
 import com.ruoyi.common.constant.SqlConstants;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.smartpart.domain.entity.Building;
 import com.ruoyi.smartpart.domain.entity.Room;
-import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.smartpart.domain.query.room.*;
 import com.ruoyi.smartpart.domain.vo.room.*;
 import com.ruoyi.smartpart.mapper.BuildingMapper;
@@ -23,6 +24,7 @@ import com.ruoyi.smartpart.mapping.RoomMapping;
 import com.ruoyi.smartpart.service.RoomService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.ruoyi.smartpart.utils.PageParam;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -51,6 +53,9 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
 
     @Autowired
     private TenantApplicationMapper tenantApplicationMapper;
+
+    @Autowired
+    private ISysUserService userService;
 
     @Override
     public Page<RoomListVo> getPageList(RoomQuery query, PageParam pageParam) {
@@ -90,6 +95,22 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
         Page<HomeRoomVo> page = new Page<>(pageParam.getPageNum(), pageParam.getPageSize());
 
         return roomMapper.getHomeRoomList(qw, page);
+    }
+
+    @Override
+    public TenantInfoVo getTenantInfo() {
+        Long userId = SecurityUtils.getUserId();
+        SysUser user = userService.selectUserById(userId);
+        if (user == null) {
+            throw new ServiceException("用户不存在");
+        }
+        TenantInfoVo vo = new TenantInfoVo();
+        vo.setRealName(user.getNickName());
+        vo.setIdCard(user.getIdNum());
+        vo.setEmail(user.getEmail());
+        vo.setPhoneNumber(user.getPhonenumber());
+        vo.setAddress(user.getAddress());
+        return vo;
     }
 
     @Override

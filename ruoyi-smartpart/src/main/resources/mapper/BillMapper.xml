@@ -19,7 +19,8 @@
             t1.deadline,
             t1.payment,
             t3.contract_num,
-            t3.contract_name
+            t3.contract_name,
+            t1.remark
         FROM
             bill AS t1
         LEFT JOIN
@@ -50,7 +51,8 @@
             t1.deadline,
             t1.payment,
             t3.contract_num,
-            t3.contract_name
+            t3.contract_name,
+            t1.remark
         FROM
             bill AS t1
                 LEFT JOIN

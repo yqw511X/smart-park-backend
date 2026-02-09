@@ -59,7 +59,7 @@ public class BillController extends BaseController {
 
     @ApiOperation("收款")
     @PostMapping("/pay")
-    public Result<Void> contractSignById(@RequestParam("billId")
+    public Result<Void> contractSignById(@RequestParam("billIds")
                                          @Min(value = 1, message = "合同ID必须大于0") List<Long> billIds){
 
         List<Bill> billList =new ArrayList<>();

@@ -176,7 +176,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
  			sysdate()
  		)
 	</insert>
-	
+	<insert id="insertRenter" parameterType="RenterAdd">
+insert into sys_user(nick_name, user_name, email, phonenumber, id_num, password,address)
+values (#{nickName}, #{userName}, #{email}, #{phonenumber}, #{idNum}, #{password},#{address})
+
+	</insert>
+
 	<update id="updateUser" parameterType="SysUser">
  		update sys_user
  		<set>
@@ -209,7 +214,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	<update id="resetUserPwd" parameterType="SysUser">
  		update sys_user set password = #{password} where user_name = #{userName}
 	</update>
-	
+	<update id="updateRenter" parameterType="RenterAdd">
+		update sys_user set nick_name = #{nickName}, user_name = #{userName}, email = #{email}, phonenumber = #{phonenumber}, id_num = #{idNum}, password = #{password}, address = #{address} where user_id = #{userId}
+	</update>
+
 	<delete id="deleteUserById" parameterType="Long">
  		update sys_user set del_flag = '2' where user_id = #{userId}
  	</delete>
@@ -229,4 +237,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		<include refid="selectUserVo"/>
 		where u.nick_name = #{nickName} and u.del_flag = '0'
     </select>
+    <select id="selectList" resultType="com.ruoyi.system.domain.vo.renter.RenterListVo">
+		select u.user_id, u.user_name, u.email, u.phonenumber, u.id_num, u.status, r.room_name
+		from sys_user u
+		left join room r on u.user_id = r.user_id
+		where u.del_flag = '0'and r.del_flag = '0'
+		<if test="username != null and username != ''">and u.user_name like concat('%', #{username}, '%')</if>
+	</select>
+	<select id="selectById" resultType="com.ruoyi.system.domain.renter.RenterAdd">
+		select  u.nick_name, u.user_name, u.email, u.phonenumber, u.id_num, u.address,u.password
+		from sys_user u
+		where u.user_id = #{userId} and u.del_flag = '0'
+	</select>
+
+
 </mapper>

@@ -2,6 +2,11 @@ package com.ruoyi.smartpart.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.ruoyi.smartpart.domain.entity.RepairOrder;
+import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderQuery;
+import com.ruoyi.smartpart.domain.vo.repairorder.RepairOrderPageVo;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * <p>
@@ -12,5 +17,7 @@ import com.ruoyi.smartpart.domain.entity.RepairOrder;
  * @since 2026-01-15
  */
 public interface RepairOrderMapper extends BaseMapper<RepairOrder> {
+
+    List<RepairOrder> selectListRepairOrder(@Param("repairNum") String repairNum, @Param("status") String status);
 
 }

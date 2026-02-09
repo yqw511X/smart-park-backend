@@ -3,5 +3,25 @@
 <mapper namespace="com.ruoyi.smartpart.mapper.RepairOrderMapper">
 
 
-
+    <select id="selectListRepairOrder" resultType="com.ruoyi.smartpart.domain.entity.RepairOrder">
+        SELECT
+        ro.repair_order_id,
+        ro.repair_num,
+        ro.status,
+        ro.create_time,
+        ro.repair_id,
+        ro.tenant_id,
+        ro.repair_area
+        FROM repair_order ro
+        <where>
+            <!-- 第一个条件：and 写在条件前面 -->
+            <if test="repairNum != null and repairNum != ''">
+                AND ro.repair_num like concat('%', #{repairNum}, '%')
+            </if>
+            <!-- 第二个条件：and 写在条件前面 -->
+            <if test="status != null and status != ''">
+                AND ro.status like concat('%', #{status}, '%')
+            </if>
+        </where>
+    </select>
 </mapper>

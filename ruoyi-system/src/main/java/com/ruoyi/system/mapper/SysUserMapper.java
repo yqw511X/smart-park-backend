@@ -3,6 +3,8 @@ package com.ruoyi.system.mapper;
 import java.util.List;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ruoyi.system.domain.renter.RenterAdd;
+import com.ruoyi.system.domain.vo.renter.RenterListVo;
 import org.apache.ibatis.annotations.Param;
 import com.ruoyi.common.core.domain.entity.SysUser;
 
@@ -139,4 +141,12 @@ public interface SysUserMapper
 
 
     public SysUser checkIdnumUnique(String idNum);
+
+    List<RenterListVo> selectList(String username);
+
+    int insertRenter(RenterAdd renterAdd);
+
+    int updateRenter(RenterAdd renterAdd);
+
+    RenterAdd selectById(Long userId);
 }

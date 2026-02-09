@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
@@ -72,7 +73,16 @@ public class RepairOrder implements Serializable {
      */
     @ApiModelProperty("报修时间")
     @TableField("repair_time")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime repairTime;
+
+    /**
+     * 上门时间
+     */
+    @ApiModelProperty("上门时间")
+    @TableField("visit_time")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime visitTime;
 
     /**
      * 状态（0待分配，1待处理，2已完成，3已取消）
@@ -94,6 +104,14 @@ public class RepairOrder implements Serializable {
     @ApiModelProperty("维修照片")
     @TableField("repair_image")
     private String repairImage;
+
+    @ApiModelProperty("联系人")
+    @TableField("contact_name")
+    private String contactName;
+
+     @ApiModelProperty("联系电话")
+    @TableField("contact_phone")
+    private String contactPhone;
 
     /**
      * 创建人
@@ -127,7 +145,7 @@ public class RepairOrder implements Serializable {
      * 备注
      */
     @TableField("remark")
-    @ApiModelProperty("备注")
+    @ApiModelProperty("备注,描述")
     private String remark;
 
     /**

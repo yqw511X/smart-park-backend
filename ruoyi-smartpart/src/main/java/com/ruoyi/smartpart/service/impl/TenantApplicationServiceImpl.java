@@ -5,9 +5,15 @@ import com.ruoyi.common.constant.RoomApplicationConstants;
 import com.ruoyi.common.constant.RoomConstants;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.smartpart.domain.entity.Building;
+import com.ruoyi.smartpart.domain.entity.Floor;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.entity.TenantApplication;
+import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationQuery;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationSaveQuery;
+import com.ruoyi.smartpart.mapper.BuildingMapper;
+import com.ruoyi.smartpart.mapper.FloorMapper;
 import com.ruoyi.smartpart.mapper.RoomMapper;
 import com.ruoyi.smartpart.mapper.TenantApplicationMapper;
 import com.ruoyi.smartpart.service.TenantApplicationService;
@@ -16,6 +22,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * <p>
@@ -30,6 +38,12 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
 
     @Autowired
     private RoomMapper roomMapper;
+
+    @Autowired
+    private FloorMapper floorMapper;
+
+    @Autowired
+    private BuildingMapper buildingMapper;
 
     @Autowired
     private TenantApplicationMapper tenantApplicationMapper;
@@ -73,5 +87,43 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
         application.setCreateTime(LocalDateTime.now());
 
         return tenantApplicationMapper.insert(application);
+    }
+
+    public List<TenantApplicationQuery> selectTenant(String name, String phone) {
+        LambdaQueryWrapper<TenantApplication> lqw = new LambdaQueryWrapper<>();
+        lqw.like(StringUtils.isNotEmpty(name), TenantApplication::getApplyName, name);
+        lqw.like(StringUtils.isNotEmpty(phone), TenantApplication::getContactPhone, phone);
+        List<TenantApplication> tenantApplications = tenantApplicationMapper.selectList(lqw);
+        ArrayList<TenantApplicationQuery> objects= new ArrayList<>();
+        for (TenantApplication tenantApplication : tenantApplications) {
+            Long roomId = tenantApplication.getRoomId();
+            Room room = roomMapper.selectById(roomId);
+            String parkName = room.getParkName();
+            Floor floor = floorMapper.selectById(room.getFloorId());
+            String floorName = floor.getFloorName();
+            Building building = buildingMapper.selectById(room.getBuildingId());
+            String buildingName = building.getBuildingName();
+            String status = room.getStatus();
+            TenantApplicationQuery tenantApplicationQuery = new TenantApplicationQuery();
+                tenantApplicationQuery.setId(tenantApplication.getId());
+                tenantApplicationQuery.setTenantName(tenantApplication.getApplyName());
+                tenantApplicationQuery.setPhone(tenantApplication.getContactPhone());
+                tenantApplicationQuery.setStartTime(tenantApplication.getStartTime());
+                tenantApplicationQuery.setEndTime(tenantApplication.getEndTime());
+                tenantApplicationQuery.setApprovalStatus(tenantApplication.getStatus());
+                tenantApplicationQuery.setParkName(parkName);
+                 tenantApplicationQuery.setFloorName(floorName);
+                 tenantApplicationQuery.setBuildingName(buildingName);
+                 tenantApplicationQuery.setStatus(status);
+                objects.add(tenantApplicationQuery);
+        }
+        return objects;
+    }
+
+    public int updateApprovalStatus(Long id) {
+
+                TenantApplication tenantApplication = tenantApplicationMapper.selectById(id);
+                tenantApplication.setStatus(RoomApplicationConstants.APPROVED);
+                return tenantApplicationMapper.updateById(tenantApplication);
     }
 }

@@ -74,6 +74,14 @@ public class TenantApplication implements Serializable {
     @TableField("apply_time")
     private LocalDateTime applyTime;
 
+    @TableField("apply_name")
+    @ApiModelProperty("申请人姓名")
+    private String applyName;
+
+     @TableField("contact_phone")
+    @ApiModelProperty("申请人手机号")
+    private String contactPhone;
+
     /**
      * 状态(0待审批,1审批通过,2已拒绝,3已取消)
      */

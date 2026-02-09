@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import javax.validation.Validator;
+
+import com.ruoyi.system.domain.renter.RenterAdd;
+import com.ruoyi.system.domain.vo.renter.RenterListVo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -581,5 +584,21 @@ public class SysUserServiceImpl implements ISysUserService
             successMsg.insert(0, "恭喜您，数据已全部导入成功！共 " + successNum + " 条，数据如下：");
         }
         return successMsg.toString();
+    }
+
+    public List<RenterListVo> selectList(String username) {
+        return userMapper.selectList(username);
+    }
+
+    public int insertRenter(RenterAdd renterAdd) {
+        return userMapper.insertRenter(renterAdd);
+    }
+
+    public int updateRenter(RenterAdd renterAdd) {
+        return userMapper.updateRenter(renterAdd);
+    }
+
+    public RenterAdd selectById(Long userId) {
+        return userMapper.selectById(userId);
     }
 }

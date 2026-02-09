@@ -1,0 +1,37 @@
+package com.ruoyi.smartpart.domain.create;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+@Data
+@ApiModel(description = "维修单创建对象")
+public class RepairOrderCreate {
+
+    @ApiModelProperty("维修单id")
+    private Long repairOrderId;
+    @ApiModelProperty(value = "房间id", required = true)
+    private Long roomId;
+    @ApiModelProperty("维修区域")
+    private String repairArea;
+    @ApiModelProperty("维修时间")
+    private LocalDateTime repairTime;
+    @ApiModelProperty("维修图片")
+    private String repairImage;
+    @ApiModelProperty("维修描述")
+    private String remark;
+    @ApiModelProperty("上门时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime visitTime;
+
+     @ApiModelProperty("联系人")
+    private String contactName;
+    @ApiModelProperty("联系电话")
+    private String contactPhone;
+
+
+
+}

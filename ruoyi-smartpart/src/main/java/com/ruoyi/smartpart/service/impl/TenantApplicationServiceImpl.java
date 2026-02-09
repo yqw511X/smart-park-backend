@@ -5,10 +5,14 @@ import com.ruoyi.common.constant.RoomApplicationConstants;
 import com.ruoyi.common.constant.RoomConstants;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.entity.TenantApplication;
+import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationQuery;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationSaveQuery;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantInfoCheckQuery;
+import com.ruoyi.smartpart.mapper.BuildingMapper;
+import com.ruoyi.smartpart.mapper.FloorMapper;
 import com.ruoyi.smartpart.mapper.RoomMapper;
 import com.ruoyi.smartpart.mapper.TenantApplicationMapper;
 import com.ruoyi.smartpart.mapping.TenantApplicationMapping;
@@ -18,6 +22,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * <p>
@@ -35,6 +41,12 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
 
     @Autowired
     private TenantApplicationMapper tenantApplicationMapper;
+
+    @Autowired
+    private FloorMapper floorMapper;
+
+    @Autowired
+    private BuildingMapper buildingMapper;
 
     @Override
     public Integer submitApplication(TenantApplicationSaveQuery saveQuery) {
@@ -92,5 +104,45 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
         if (tenantApplicationMapper.selectCount(applyLqw) > 0) {
             throw new ServiceException("当前您尚有房源处于申请租赁状态，故暂时无法进行新房屋的租赁事宜");
         }
+    }
+
+    public List<TenantApplicationQuery> selectTenant(String name, String phone) {
+        LambdaQueryWrapper<TenantApplication> lqw = new LambdaQueryWrapper<>();
+        lqw.like(StringUtils.isNotEmpty(name), TenantApplication::getApplyName, name);
+        lqw.like(StringUtils.isNotEmpty(phone), TenantApplication::getContactPhone, phone);
+        List<TenantApplication> tenantApplications = tenantApplicationMapper.selectList(lqw);
+        ArrayList<TenantApplicationQuery> objects = new ArrayList<>();
+        for (TenantApplication tenantApplication : tenantApplications) {
+            Long roomId = tenantApplication.getRoomId();
+            Room room = roomMapper.selectById(roomId);
+            String floorName = floorMapper.selectById(room.getFloorId()).getFloorName();
+            String buildingName = buildingMapper.selectById(room.getBuildingId()).getBuildingName();
+            TenantApplicationQuery tenantApplication1 = new TenantApplicationQuery();
+            tenantApplication1.setId(tenantApplication.getId());
+            tenantApplication1.setStatus(room.getStatus());
+            tenantApplication1.setTenantName(tenantApplication.getApplyName());
+            tenantApplication1.setParkName(buildingName);
+            tenantApplication1.setBuildingName(buildingName);
+            tenantApplication1.setFloorName(floorName);
+            tenantApplication1.setRoomNumber(room.getRoomName());
+            tenantApplication1.setPhone(tenantApplication.getContactPhone());
+            tenantApplication1.setStartTime(tenantApplication.getStartTime());
+            tenantApplication1.setEndTime(tenantApplication.getEndTime());
+            tenantApplication1.setApprovalStatus(tenantApplication.getStatus());
+            objects.add(tenantApplication1);
+
+
+        }
+        return objects;
+    }
+
+    public int updateApprovalStatus(Long id) {
+
+        TenantApplication tenantApplication = tenantApplicationMapper.selectById(id);
+        if (tenantApplication == null) {
+            throw new ServiceException("申请不存在");
+        }
+        tenantApplication.setStatus(RoomApplicationConstants.APPROVED);
+        return tenantApplicationMapper.updateById(tenantApplication);
     }
 }

@@ -3,6 +3,7 @@ package com.ruoyi.smartpart.service;
 import com.ruoyi.smartpart.domain.entity.TenantApplication;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationSaveQuery;
+import com.ruoyi.smartpart.domain.query.TenantApplication.TenantInfoCheckQuery;
 
 /**
  * <p>
@@ -20,5 +21,11 @@ public interface TenantApplicationService extends IService<TenantApplication> {
      * @return 影响行数
      */
     Integer submitApplication(TenantApplicationSaveQuery saveQuery);
+
+    /**
+     * 校验租赁状态
+     * @param checkQuery 校验参数
+     */
+    void checkLeaseStatus(TenantInfoCheckQuery checkQuery);
 
 }

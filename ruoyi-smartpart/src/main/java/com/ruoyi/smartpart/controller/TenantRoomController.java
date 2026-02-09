@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.smartpart.domain.query.room.MyRoomQuery;
 import com.ruoyi.smartpart.domain.vo.Contract.ContracPreviewtListVo;
 import com.ruoyi.smartpart.domain.vo.room.MyRoomVo;
+import com.ruoyi.smartpart.domain.vo.room.TenantInfoVo;
 import com.ruoyi.smartpart.service.RoomService;
 import com.ruoyi.smartpart.utils.BaseController;
 import com.ruoyi.smartpart.utils.PageDTO;

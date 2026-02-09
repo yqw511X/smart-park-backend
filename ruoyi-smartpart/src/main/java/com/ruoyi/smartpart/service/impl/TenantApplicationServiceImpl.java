@@ -5,25 +5,19 @@ import com.ruoyi.common.constant.RoomApplicationConstants;
 import com.ruoyi.common.constant.RoomConstants;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
-import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.smartpart.domain.entity.Building;
-import com.ruoyi.smartpart.domain.entity.Floor;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.entity.TenantApplication;
-import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationQuery;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationSaveQuery;
-import com.ruoyi.smartpart.mapper.BuildingMapper;
-import com.ruoyi.smartpart.mapper.FloorMapper;
+import com.ruoyi.smartpart.domain.query.TenantApplication.TenantInfoCheckQuery;
 import com.ruoyi.smartpart.mapper.RoomMapper;
 import com.ruoyi.smartpart.mapper.TenantApplicationMapper;
+import com.ruoyi.smartpart.mapping.TenantApplicationMapping;
 import com.ruoyi.smartpart.service.TenantApplicationService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * <p>
@@ -38,12 +32,6 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
 
     @Autowired
     private RoomMapper roomMapper;
-
-    @Autowired
-    private FloorMapper floorMapper;
-
-    @Autowired
-    private BuildingMapper buildingMapper;
 
     @Autowired
     private TenantApplicationMapper tenantApplicationMapper;
@@ -75,55 +63,34 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
         }
 
         // 4. 保存申请信息
-        TenantApplication application = new TenantApplication();
-        application.setRoomId(saveQuery.getRoomId());
+        TenantApplication application = TenantApplicationMapping.INSTANCE.toEntity(saveQuery);
         application.setTenantId(userId);
-        application.setStartTime(saveQuery.getStartTime());
-        application.setEndTime(saveQuery.getEndTime());
         application.setApplyTime(LocalDateTime.now());
         application.setStatus(RoomApplicationConstants.PENDING_APPROVAL);
-        application.setRemark(saveQuery.getRemark());
         application.setCreateBy(SecurityUtils.getUsername());
         application.setCreateTime(LocalDateTime.now());
 
         return tenantApplicationMapper.insert(application);
     }
 
-    public List<TenantApplicationQuery> selectTenant(String name, String phone) {
-        LambdaQueryWrapper<TenantApplication> lqw = new LambdaQueryWrapper<>();
-        lqw.like(StringUtils.isNotEmpty(name), TenantApplication::getApplyName, name);
-        lqw.like(StringUtils.isNotEmpty(phone), TenantApplication::getContactPhone, phone);
-        List<TenantApplication> tenantApplications = tenantApplicationMapper.selectList(lqw);
-        ArrayList<TenantApplicationQuery> objects= new ArrayList<>();
-        for (TenantApplication tenantApplication : tenantApplications) {
-            Long roomId = tenantApplication.getRoomId();
-            Room room = roomMapper.selectById(roomId);
-            String parkName = room.getParkName();
-            Floor floor = floorMapper.selectById(room.getFloorId());
-            String floorName = floor.getFloorName();
-            Building building = buildingMapper.selectById(room.getBuildingId());
-            String buildingName = building.getBuildingName();
-            String status = room.getStatus();
-            TenantApplicationQuery tenantApplicationQuery = new TenantApplicationQuery();
-                tenantApplicationQuery.setId(tenantApplication.getId());
-                tenantApplicationQuery.setTenantName(tenantApplication.getApplyName());
-                tenantApplicationQuery.setPhone(tenantApplication.getContactPhone());
-                tenantApplicationQuery.setStartTime(tenantApplication.getStartTime());
-                tenantApplicationQuery.setEndTime(tenantApplication.getEndTime());
-                tenantApplicationQuery.setApprovalStatus(tenantApplication.getStatus());
-                tenantApplicationQuery.setParkName(parkName);
-                 tenantApplicationQuery.setFloorName(floorName);
-                 tenantApplicationQuery.setBuildingName(buildingName);
-                 tenantApplicationQuery.setStatus(status);
-                objects.add(tenantApplicationQuery);
+    @Override
+    public void checkLeaseStatus(TenantInfoCheckQuery checkQuery) {
+        Long userId = SecurityUtils.getUserId();
+
+        // 1. 校验是否处于【在租】状态
+        LambdaQueryWrapper<Room> roomLqw = new LambdaQueryWrapper<>();
+        roomLqw.eq(Room::getUserId, userId);
+        roomLqw.eq(Room::getTenantStatus, RoomConstants.RENT);
+        if (roomMapper.selectCount(roomLqw) > 0) {
+            throw new ServiceException("当前您尚有房源处于未退租状态，故暂时无法进行新房屋的租赁事宜");
         }
-        return objects;
-    }
 
-    public int updateApprovalStatus(Long id) {
-
-                TenantApplication tenantApplication = tenantApplicationMapper.selectById(id);
-                tenantApplication.setStatus(RoomApplicationConstants.APPROVED);
-                return tenantApplicationMapper.updateById(tenantApplication);
+        // 2. 校验是否处于【未租】状态且有租赁申请（待审批）
+        LambdaQueryWrapper<TenantApplication> applyLqw = new LambdaQueryWrapper<>();
+        applyLqw.eq(TenantApplication::getTenantId, userId);
+        applyLqw.eq(TenantApplication::getStatus, RoomApplicationConstants.PENDING_APPROVAL);
+        if (tenantApplicationMapper.selectCount(applyLqw) > 0) {
+            throw new ServiceException("当前您尚有房源处于申请租赁状态，故暂时无法进行新房屋的租赁事宜");
+        }
     }
 }

@@ -134,6 +134,8 @@ public class AliPayController extends BaseController {
      * 处理支付宝同步返回 (用户完成支付后浏览器跳转回的页面)
      * 注意：支付结果的最终确认应以异步通知为准
      *
+     * returnUrl：是用户浏览器调用您后端的接口，您在此接口中处理后，再引导用户的浏览器跳转到前端页面。
+     *
      * @param outTradeNo 支付宝返回的商户订单号
      * @param modelMap   用于向视图传递数据
      * @return 视图名称 (重定向到前端支付成功页面)
@@ -150,7 +152,7 @@ public class AliPayController extends BaseController {
         Object responseObj = jsonObject.get("alipay_trade_query_response");
         if (!(responseObj instanceof Map)) {
             log.error("解析支付宝查询结果失败，响应体格式异常: {}", queryResult);
-            return "redirect:http://localhost:11345/#/payfailed";
+            return "redirect:http://localhost:11345/#/tenantMyBill/mybill";
         }
         Map<String, Object> responseMap = (Map<String, Object>) responseObj;
         log.debug("解析后的响应 Map: {}", responseMap);
@@ -162,15 +164,19 @@ public class AliPayController extends BaseController {
             log.info("订单 {} 支付成功 (同步返回)", outTradeNo);
             // 注意：这里不执行数据库更新，因为同步返回可能被用户中断或伪造。
             modelMap.addAttribute("outTradeNo", outTradeNo);
-            return "redirect:http://localhost:11345/#/paysuccess";
+            return "redirect:http://localhost:11345/#/tenantMyBill/mybill";
         } else {
             log.info("订单 {} 支付未成功 (同步返回), 状态: {}", outTradeNo, tradeStatus);
-            return "redirect:http://localhost:11345/#/payfailed";
+            return "redirect:http://localhost:11345/#/tenantMyBill/mybill";
         }
+
     }
 
     /**
      * 处理支付宝异步通知 (这是更新订单状态的关键)
+     *
+     *
+     * notifyUrl：是支付宝调用您后端的接口，您在此接口中更新数据库。
      *
      * @param request HttpServletRequest 包含支付宝的通知参数
      * @return "success" 或 "failure"，支付宝根据此结果判断是否重试通知

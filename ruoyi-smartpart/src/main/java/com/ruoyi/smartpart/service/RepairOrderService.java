@@ -3,6 +3,7 @@ package com.ruoyi.smartpart.service;
 import com.ruoyi.smartpart.domain.create.RepairOrderCreate;
 import com.ruoyi.smartpart.domain.entity.RepairOrder;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderMeQuery;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderQuery;
 import com.ruoyi.smartpart.domain.vo.repairorder.*;
 
@@ -37,4 +38,5 @@ public interface RepairOrderService extends IService<RepairOrder> {
     int updateRepairOrderTenant(RepairOrderCreate repairOrderUpdate, Long repairOrderId);
 
     RepairOrderReDtlVo getRepairOrderReDtlVo(Long repairOrderId);
+    RepairOrderMeQuery selectRepairListWorker(Long repairOrderId);
 }

@@ -5,6 +5,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.create.RepairOrderCreate;
 import com.ruoyi.smartpart.domain.entity.*;
+import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderMeQuery;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderQuery;
 import com.ruoyi.smartpart.domain.vo.repairorder.*;
 import com.ruoyi.smartpart.mapper.*;
@@ -14,6 +15,7 @@ import com.ruoyi.system.service.impl.SysUserServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -239,6 +241,28 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
         repairOrderReDtlVo.setStatus(repairOrder.getStatus());
         repairOrderReDtlVo.setContactPhone(repairOrder.getContactPhone());
         return repairOrderReDtlVo;
+    }
+
+    @Override
+    public RepairOrderMeQuery selectRepairListWorker(Long repairOrderId) {
+        RepairOrder repairOrder = repairOrderMapper.selectById(repairOrderId);
+        if(repairOrder == null){
+            return null;
+        }
+        Long repairId = repairOrder.getRepairId();
+        LocalDateTime createTime = repairOrder.getCreateTime();
+        LocalDateTime updateTime = repairOrder.getUpdateTime();
+
+        String nickName = sysUserService.selectById(repairId).getNickName();
+        String phone = sysUserService.selectById(repairId).getPhonenumber();
+
+        RepairOrderMeQuery repairOrderMeVo = new RepairOrderMeQuery();
+        repairOrderMeVo.setRepairName(nickName);
+        repairOrderMeVo.setPhonenumber(phone);
+        repairOrderMeVo.setCreateTime(createTime);
+        repairOrderMeVo.setUpdateTime(updateTime);
+
+        return repairOrderMeVo;
     }
 
     public static String generatePureNumRepairOrderNum() {

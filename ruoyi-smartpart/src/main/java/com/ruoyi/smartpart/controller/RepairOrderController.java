@@ -7,6 +7,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.smartpart.domain.create.RepairOrderCreate;
 import com.ruoyi.smartpart.domain.entity.RepairLog;
 import com.ruoyi.smartpart.domain.entity.RepairOrder;
+import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderMeQuery;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderQuery;
 import com.ruoyi.smartpart.domain.vo.repairlog.RepairLogProVo;
 import com.ruoyi.smartpart.domain.vo.repairorder.*;
@@ -149,6 +150,13 @@ public class RepairOrderController extends BaseController {
     public Result<RepairOrderReDtlVo> getRepairOrderDetailWorker(@PathVariable Long repairOrderId){
         RepairOrderReDtlVo repairOrderDtlVo = repairOrderService.getRepairOrderReDtlVo(repairOrderId);
         return Result.success(repairOrderDtlVo);
+    }
+
+    @ApiOperation("根据维修单id查询维修信息")
+    @GetMapping("/{repairOrderId}/Me")
+    public Result<RepairOrderMeQuery> getRepairOrderInfoWorker(@PathVariable Long repairOrderId){
+        RepairOrderMeQuery repairLogLi = repairOrderService.selectRepairListWorker(repairOrderId);
+        return Result.success(repairLogLi);
     }
 
 

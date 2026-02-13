@@ -146,7 +146,7 @@ public interface SysUserMapper
 
     int insertRenter(RenterAdd renterAdd);
 
-    int updateRenter(RenterAdd renterAdd);
+    int updateRenter(@Param("renterAdd") RenterAdd renterAdd, @Param("userId") Long userId);
 
     RenterAdd selectById(Long userId);
 }

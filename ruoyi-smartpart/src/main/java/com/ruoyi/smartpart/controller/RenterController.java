@@ -49,17 +49,17 @@ public class RenterController extends BaseController {
 
     @PutMapping("/update")
     @ApiOperation("更新租户")
-    public Result<Integer> updateRenter(@RequestBody RenterAdd renterAdd){
+    public Result<Integer> updateRenter(@RequestBody RenterAdd renterAdd, Long userId){
         // 校验确认密码是否与密码一致
         if (!renterAdd.getPassword().equals(renterAdd.getConfirmPassword())){
             return Result.fail("确认密码与密码不一致");
         }
-        int i = sysUserService.updateRenter(renterAdd);
+        int i = sysUserService.updateRenter(renterAdd,userId);
         return Result.success(i);
     }
 
     @GetMapping("/{userId}")
-    @ApiOperation("根据ID查询租户(可以在编辑是获取到原来数据)")
+    @ApiOperation("根据ID查询租户(可以在编辑(修改租户)是获取到原来数据)")
     public Result<RenterAdd> getRenterById(@PathVariable Long userId){
         RenterAdd renterAdd = sysUserService.selectById(userId);
         return Result.success(renterAdd);
@@ -74,8 +74,8 @@ public class RenterController extends BaseController {
 
     @ApiOperation("租赁申请审批")
     @PostMapping("/approveRenterStatus")
-    public TableDataInfo<List<TenantApplicationQuery>> approveRenterStatus(PageParam pageParam,String name ,String phone){
-        List<TenantApplicationQuery> tenantApplicationQueryList = tenantApplicationService.selectTenant(name,phone);
+    public TableDataInfo<List<TenantApplicationQuery>> approveRenterStatus(PageParam pageParam,String name ,String phone,String status){
+        List<TenantApplicationQuery> tenantApplicationQueryList = tenantApplicationService.selectTenant(name,phone,status);
         List<TenantApplicationQuery> tenantApplicationQueryList1 = tenantApplicationQueryList.subList((pageParam.getPageNum() - 1) * pageParam.getPageSize(), Math.min(pageParam.getPageNum() * pageParam.getPageSize(), tenantApplicationQueryList.size()));
         return getDataTable(tenantApplicationQueryList1,(long) tenantApplicationQueryList.size());
     }

@@ -594,8 +594,8 @@ public class SysUserServiceImpl implements ISysUserService
         return userMapper.insertRenter(renterAdd);
     }
 
-    public int updateRenter(RenterAdd renterAdd) {
-        return userMapper.updateRenter(renterAdd);
+    public int updateRenter(RenterAdd renterAdd, Long userId) {
+        return userMapper.updateRenter(renterAdd,userId);
     }
 
     public RenterAdd selectById(Long userId) {

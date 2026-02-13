@@ -106,10 +106,11 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
         }
     }
 
-    public List<TenantApplicationQuery> selectTenant(String name, String phone) {
+    public List<TenantApplicationQuery> selectTenant(String name, String phone,String status) {
         LambdaQueryWrapper<TenantApplication> lqw = new LambdaQueryWrapper<>();
         lqw.like(StringUtils.isNotEmpty(name), TenantApplication::getApplyName, name);
         lqw.like(StringUtils.isNotEmpty(phone), TenantApplication::getContactPhone, phone);
+        lqw.eq(StringUtils.isNotEmpty(status), TenantApplication::getStatus, status);
         List<TenantApplication> tenantApplications = tenantApplicationMapper.selectList(lqw);
         ArrayList<TenantApplicationQuery> objects = new ArrayList<>();
         for (TenantApplication tenantApplication : tenantApplications) {

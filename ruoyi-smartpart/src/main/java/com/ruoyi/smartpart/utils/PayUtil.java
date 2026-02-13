@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.PostConstruct;
+
 @Component
 public class PayUtil {
 
@@ -50,10 +52,29 @@ public class PayUtil {
     // 可以将 AlipayClient 设为单例，避免每次请求都创建新实例
     private AlipayClient alipayClient;
 
+    // 删除构造函数中的初始化
     public PayUtil() {
-        // 初始化客户端，放在构造函数或初始化方法中
-        this.alipayClient = new DefaultAlipayClient(GATEWAY_URL, APP_ID, APP_PRIVATE_KEY, FORMAT, CHARSET, ALIPAY_PUBLIC_KEY, SIGN_TYPE);
+        // 空构造函数，仅用于 Spring 创建实例
     }
+
+    // 使用 @PostConstruct 确保在所有 @Value 注入完成后执行
+    @PostConstruct
+    public void initAlipayClient() {
+        try {
+            this.alipayClient = new DefaultAlipayClient(
+                    GATEWAY_URL, APP_ID, APP_PRIVATE_KEY, FORMAT, CHARSET, ALIPAY_PUBLIC_KEY, SIGN_TYPE
+            );
+            log.info("AlipayClient 初始化成功");
+            // Optional: Log keys' lengths to verify they are loaded correctly (remove after verification)
+            log.debug("AppId: {}", APP_ID);
+            log.debug("AppPrivateKey length: {}", APP_PRIVATE_KEY != null ? APP_PRIVATE_KEY.length() : "NULL");
+            log.debug("AlipayPublicKey length: {}", ALIPAY_PUBLIC_KEY != null ? ALIPAY_PUBLIC_KEY.length() : "NULL");
+        } catch (Exception e) {
+            log.error("AlipayClient 初始化失败", e);
+            throw new RuntimeException("AlipayClient 初始化失败", e);
+        }
+    }
+
 
     // 支付宝官方提供的接口
     public String sendRequestToAlipay(String outTradeNo, Double totalAmount, String subject) throws AlipayApiException {
@@ -64,6 +85,7 @@ public class PayUtil {
 
         // 使用 JSONObject 安全地构建业务参数
         JSONObject bizContent = new JSONObject();
+//        bizContent.put("method", "api.alipay.pay"); // <--- 必须包含这一行！
         bizContent.put("out_trade_no", outTradeNo); // 修正字段名
         bizContent.put("total_amount", totalAmount);
         bizContent.put("subject", subject);

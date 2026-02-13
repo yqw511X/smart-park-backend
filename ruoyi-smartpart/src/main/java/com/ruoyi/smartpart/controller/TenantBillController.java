@@ -56,32 +56,8 @@ public class TenantBillController extends BaseController {
 
     }
 
-    @ApiOperation("收款")
-    @PostMapping("/pay")
-    public Result<Void> contractSignById(@RequestParam("billId")
-                                         @Min(value = 1, message = "合同ID必须大于0") List<Long> billIds){
-
-        List<Bill> billList =new ArrayList<>();
-        for (Long billId : billIds) {
-
-            Bill one = billService.getOne(new LambdaQueryWrapper<Bill>()
-                    .eq(Bill::getBillId, billId).eq(Bill::getDelFlag, 0));
-
-            String status = one.getStatus();
-            if (status.equals("1")){
-
-                return Result.fail("该账单已经支付,操作失败");
-            }else {
-                one.setStatus("1");
-            }
-            billList.add(one);
-        }
 
 
-        return toResult(billService.updateBatchById(billList));
-
-
-    }
 
 
 

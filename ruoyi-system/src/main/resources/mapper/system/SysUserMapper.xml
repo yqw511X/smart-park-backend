@@ -177,6 +177,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
  			sysdate()
  		)
 	</insert>
+	<insert id="insertRenter">
+
+	</insert>
 
 	<update id="updateUser" parameterType="SysUser">
  		update sys_user
@@ -210,6 +213,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	<update id="resetUserPwd" parameterType="SysUser">
  		update sys_user set password = #{password} where user_name = #{userName}
 	</update>
+	<update id="updateRenter"></update>
 
 	<delete id="deleteUserById" parameterType="Long">
  		update sys_user set del_flag = '2' where user_id = #{userId}
@@ -230,4 +234,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		<include refid="selectUserVo"/>
 		where u.nick_name = #{nickName} and u.del_flag = '0'
     </select>
+    <select id="selectList" resultType="com.ruoyi.system.domain.vo.renter.RenterListVo">
+		SELECT
+			u.user_id,u.email,u.user_name,u.id_num,u.phonenumber,u.address,u.`status`,r.room_name
+		FROM sys_user as u LEFT JOIN room  r
+									 ON u.user_id = r.user_id
+		<where>
+		<if test="userName != null and userName != ''">u.user_name like concat('%',#{userName},'%') </if>
+		and u.del_flag = '0'
+		</where>
+	</select>
+	<select id="selectById" resultType="com.ruoyi.system.domain.renter.RenterAdd"></select>
 </mapper>

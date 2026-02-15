@@ -9,8 +9,13 @@ import com.ruoyi.smartpart.domain.entity.Contract;
 import com.ruoyi.smartpart.domain.query.Bill.BillInsertQuery;
 import com.ruoyi.smartpart.domain.query.Bill.BillQuery;
 import com.ruoyi.smartpart.domain.query.Bill.TenantBillQueryById;
+import com.ruoyi.smartpart.domain.query.Bill.BillInsertQuery;
+import com.ruoyi.smartpart.domain.query.Bill.BillQuery;
+import com.ruoyi.smartpart.domain.query.Bill.TenantBillQueryById;
+import com.ruoyi.smartpart.domain.query.Bill.WorkbenchQuery;
 import com.ruoyi.smartpart.domain.vo.Bill.BillListVo;
-import com.ruoyi.smartpart.domain.vo.Contract.ContractListVo;
+import com.ruoyi.smartpart.domain.vo.workbench.BillStatisticsVo;
+import com.ruoyi.smartpart.domain.vo.workbench.WorkbenchOverviewVo;
 import com.ruoyi.smartpart.mapper.BillMapper;
 import com.ruoyi.smartpart.mapping.BillMapping;
 import com.ruoyi.smartpart.service.BillService;
@@ -40,6 +45,19 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
 
     @Autowired
     private BillMapper billMapper;
+
+    @Override
+    public WorkbenchOverviewVo getWorkbenchOverview(WorkbenchQuery query) {
+        String targetMonth = (query != null && StringUtils.isNotEmpty(query.getMonth()))
+                ? query.getMonth()
+                : YearMonth.now().toString(); // 默认当前月
+
+        List<Bill> monthBills = this.list(Wrappers.<Bill>lambdaQuery()
+                .eq(Bill::getPayment, targetMonth));
+
+        return BillMapping.INSTANCE.toWorkbenchOverview(monthBills);
+    }
+
     @Override
     public int insert(BillInsertQuery billInsertQuery) {
         Bill insert = BillMapping.INSTANCE.toInsert(billInsertQuery);

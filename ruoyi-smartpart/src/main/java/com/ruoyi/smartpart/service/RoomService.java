@@ -106,4 +106,6 @@ public interface RoomService extends IService<Room> {
      * @return 房间记录列表
      */
     List<RoomRecordVo> getRoomRecordList(Long roomId);
+
+    int updateRoomUserId(Long roomId, Long userId);
 }

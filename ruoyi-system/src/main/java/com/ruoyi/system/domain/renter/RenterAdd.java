@@ -31,4 +31,7 @@ public class RenterAdd {
 
      @ApiModelProperty(value = "地址", required = true)
     private String address;
+
+     @ApiModelProperty("在租房间id")
+     private Long roomId;
 }

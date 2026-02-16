@@ -261,7 +261,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	</select>
 	<select id="selectById" resultType="com.ruoyi.system.domain.renter.RenterAdd">
 		SELECT
-			u.email,u.user_name,u.nick_name,u.id_num,u.phonenumber,u.password
+			u.email,u.user_name,u.nick_name,u.id_num,u.phonenumber,u.password,u.address
 		from sys_user u
 		where u.user_id = #{userId}
 	</select>

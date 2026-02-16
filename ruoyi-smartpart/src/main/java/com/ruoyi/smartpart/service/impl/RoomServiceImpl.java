@@ -2,6 +2,7 @@ package com.ruoyi.smartpart.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.constant.RoomApplicationConstants;
@@ -241,5 +242,10 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
     public List<RoomRecordVo> getRoomRecordList(Long roomId) {
         //Todo：待审查
         return roomRecordMapper.selectRoomRecordList(roomId);
+    }
+
+    @Override
+    public int updateRoomUserId(Long roomId, Long userId) {
+        return roomMapper.update(null, new UpdateWrapper<Room>().set("user_id", userId).eq("room_id", roomId));
     }
 }

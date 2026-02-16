@@ -116,6 +116,9 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
         for (TenantApplication tenantApplication : tenantApplications) {
             Long roomId = tenantApplication.getRoomId();
             Room room = roomMapper.selectById(roomId);
+            if(room == null){
+                continue;
+            }
             String floorName = floorMapper.selectById(room.getFloorId()).getFloorName();
             String buildingName = buildingMapper.selectById(room.getBuildingId()).getBuildingName();
             TenantApplicationQuery tenantApplication1 = new TenantApplicationQuery();

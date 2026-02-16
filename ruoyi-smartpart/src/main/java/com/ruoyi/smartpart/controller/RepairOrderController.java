@@ -36,6 +36,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/repair-order")
 @Api(tags = "工单管理")
+
 public class RepairOrderController extends BaseController {
 
     @Autowired
@@ -82,7 +83,7 @@ public class RepairOrderController extends BaseController {
 
     @ApiOperation("租户端修改状态")
     @PostMapping("/cancel")
-    public AjaxResult cancelRepairOrder(@ApiParam(value = "工单id", required = true) Long id,@ApiParam(value = "状态", required = true) String status) {
+    public AjaxResult cancelRepairOrder(@RequestParam @ApiParam(value = "工单id", required = true) Long id,@RequestParam @ApiParam(value = "状态", required = true) String status) {
         int i = repairOrderService.updateRepairOrderStatus(id,status);
         if(i == 0){
             return AjaxResult.error("修改失败");
@@ -92,7 +93,7 @@ public class RepairOrderController extends BaseController {
 
     @ApiOperation("管理员指派维修工")
     @PostMapping("/assign")
-    public Result<Integer> assignRepairOrder(@ApiParam(value = "维修工id", required = true) Long repairId, @ApiParam(value = "工单id", required = true) Long id) {
+    public Result<Integer> assignRepairOrder(@RequestParam @ApiParam(value = "维修工id", required = true) Long repairId, @RequestParam @ApiParam(value = "工单id", required = true) Long id) {
         int i = repairOrderService.updateRepairOrder(id, repairId);
         return Result.success(i);
     }

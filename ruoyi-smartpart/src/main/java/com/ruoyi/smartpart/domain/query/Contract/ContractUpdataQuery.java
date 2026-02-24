@@ -65,9 +65,9 @@ public class ContractUpdataQuery {
     /**
      * 租金类型
      */
-    @ApiModelProperty("租金类型")
+    @ApiModelProperty("租金类型 (0 元/平方/天 ，1 元/平方/月  ")
     @TableField("tenant_type")
-    @NotBlank(message = "租金类型不为空")
+    @NotBlank(message = "租金类型不为空(0 元/平方/天 ，1 元/平方/月  )")
     private String tenantType;
 
     /**
@@ -107,9 +107,9 @@ public class ContractUpdataQuery {
     /**
      * 管理费类型
      */
-    @ApiModelProperty("管理费类型")
+    @ApiModelProperty("管理费类型 (0 元/平方/天 ，1 元/平方/月  )")
     @TableField("manage_money_type")
-    @NotBlank(message = "管理费类型不为空")
+    @NotBlank(message = "管理费类型不为空(0 元/平方/天 ，1 元/平方/月  )")
     private String manageMoneyType;
 
     /**
@@ -120,13 +120,7 @@ public class ContractUpdataQuery {
     @NotNull(message = "管理费不为空")
     private Double manageMoney;
 
-    /**
-     * 管理费收取方法（0固定管理费，1按日收）
-     */
-    @TableField("manage_method")
-    @ApiModelProperty("管理费收取方法（0固定管理费，1按日收）")
-    @NotBlank(message = "管理费收取方法（0固定管理费，1按日收）不为空")
-    private String manageMethod;
+
 
     /**
      * 当次抵押支付
@@ -148,7 +142,7 @@ public class ContractUpdataQuery {
      * 结束时间
      */
     @TableField("over_time")
-    @ApiModelProperty("结束时间")
+    @ApiModelProperty("结束时间 yyyy-MM-dd HH:mm:ss")
     @NotNull(message = "结束时间不为空")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime overTime;
@@ -156,7 +150,7 @@ public class ContractUpdataQuery {
     /**
      * 开始时间
      */
-    @ApiModelProperty("开始时间")
+    @ApiModelProperty("开始时间 yyyy-MM-dd HH:mm:ss")
     @TableField("start_time")
     @NotNull(message = "开始时间不为空")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -200,7 +194,7 @@ public class ContractUpdataQuery {
      * 签订日期
      */
     @TableField("date_sign")
-    @ApiModelProperty("签订日期")
+    @ApiModelProperty("签订日期 yyyy-MM-dd HH:mm:ss")
     @NotNull(message = "签订日期不为空")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime dateSign;

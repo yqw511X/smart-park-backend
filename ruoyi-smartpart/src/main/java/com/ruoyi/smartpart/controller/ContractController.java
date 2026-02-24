@@ -39,10 +39,13 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.constraints.Min;
+import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Date;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * <p>
@@ -294,6 +297,7 @@ public class ContractController extends BaseController {
         Contract one = contractService.getOne(new LambdaQueryWrapper<Contract>()
                 .eq(Contract::getContractId, contractId).eq(Contract::getDelFlag, 0));
 
+
         String status = one.getStatus();
         if (!status.equals("1")){
             return Result.fail("该合同不是签约状态,无法进行修改操作");
@@ -379,6 +383,36 @@ public class ContractController extends BaseController {
         return  toResult(contractService.removeByIds(contractIds));
     }
 
+
+    // 编号前缀，可以根据业务类型修改，例如 "CONTRACT_", "BILL_", "ORDER_" 等
+    private static final String PREFIX = "CONTRACT_";
+
+    // 用于生成当日序号的原子计数器
+    private static final AtomicInteger sequenceCounter = new AtomicInteger(0);
+
+    // 日期格式化器，用于生成日期部分
+    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyyMMdd");
+
+
+    @ApiOperation(value = "合同编号生成")
+    @GetMapping("/contractNum")
+    public Result<String> contractNum(){
+
+        // 1. 获取当前日期字符串 (例如 "20260224")
+        String dateString = DATE_FORMAT.format(new Date());
+
+        // 2. 获取并递增当日序号 (线程安全)
+        int currentSequence = sequenceCounter.incrementAndGet();
+
+        // 3. 格式化序号为4位数字，不足前面补0 (例如 1 -> "0001")
+        String sequenceString = String.format("%04d", currentSequence);
+
+        // 4. 组合前缀、日期和序号
+        return Result.success(PREFIX + dateString + "_" + sequenceString);
+
+
+
+    }
 
 
 

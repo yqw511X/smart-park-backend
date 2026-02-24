@@ -41,7 +41,7 @@ public class LeaseCancellationQuery  {
   /**
    * 退租时间
    */
-  @ApiModelProperty("退租时间")
+  @ApiModelProperty("退租时间 yyyy-MM-dd HH:mm:ss")
   @TableField("tenant_time")
   @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
   @NotNull(message = "退租时间不为空")

@@ -86,12 +86,7 @@ public class ContractInsertVo {
     @TableField("manage_unit_price")
     private Double manageUnitPrice;
 
-    /**
-     * 管理费收取方法（0固定管理费，1按日收）
-     */
-    @TableField("manage_method")
-    @ApiModelProperty("管理费收取方法（0固定管理费，1按日收）")
-    private String manageMethod;
+
 
     /**
      * 当次抵押支付

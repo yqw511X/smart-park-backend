@@ -1,5 +1,6 @@
 package com.ruoyi.smartpart.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -15,6 +16,7 @@ import com.ruoyi.smartpart.domain.query.Bill.TenantBillQueryById;
 import com.ruoyi.smartpart.domain.query.Bill.WorkbenchQuery;
 import com.ruoyi.smartpart.domain.vo.Bill.BillListVo;
 import com.ruoyi.smartpart.domain.vo.workbench.BillStatisticsVo;
+import com.ruoyi.smartpart.domain.vo.workbench.WorkbenchChartVo;
 import com.ruoyi.smartpart.domain.vo.workbench.WorkbenchOverviewVo;
 import com.ruoyi.smartpart.mapper.BillMapper;
 import com.ruoyi.smartpart.mapping.BillMapping;
@@ -24,6 +26,7 @@ import com.ruoyi.smartpart.utils.PageParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -31,6 +34,7 @@ import java.time.YearMonth;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Map;
+import java.util.Arrays;
 
 /**
  * <p>
@@ -47,15 +51,50 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
     private BillMapper billMapper;
 
     @Override
-    public WorkbenchOverviewVo getWorkbenchOverview(WorkbenchQuery query) {
-        String targetMonth = (query != null && StringUtils.isNotEmpty(query.getMonth()))
-                ? query.getMonth()
-                : YearMonth.now().toString(); // 默认当前月
+    public WorkbenchOverviewVo getWorkbenchOverview() {
+        String targetMonth = YearMonth.now().toString(); // 默认当前月
 
-        List<Bill> monthBills = this.list(Wrappers.<Bill>lambdaQuery()
-                .eq(Bill::getPayment, targetMonth));
+        List<Bill> monthBills = billMapper.selectList(new LambdaQueryWrapper<Bill>()
+                .like(Bill::getPayment, targetMonth));
 
-        return BillMapping.INSTANCE.toWorkbenchOverview(monthBills);
+        WorkbenchOverviewVo overview = new WorkbenchOverviewVo();
+        BillStatisticsVo totalStats = new BillStatisticsVo();
+        BillStatisticsVo propertyStats = new BillStatisticsVo();
+        BillStatisticsVo rentStats = new BillStatisticsVo();
+        BillStatisticsVo utilityStats = new BillStatisticsVo();
+        for (Bill bill : monthBills) {
+            //该账单是否已收
+            boolean isPaid = "1".equals(bill.getStatus());
+            double totalPay = bill.getTotalPay();
+            double manageFee = bill.getManageFee() != null ? bill.getManageFee() : 0.0;
+            double tenantMoney = bill.getTenantMoney() != null ? bill.getTenantMoney() : 0.0;
+            //总共应收
+            totalStats.setTotal(totalStats.getTotal() + totalPay);
+            if (isPaid) {
+                totalStats.setPaid(totalStats.getPaid() + totalPay);
+            } else {
+                totalStats.setUnpaid(totalStats.getUnpaid() + totalPay);
+            }
+            //物业费
+            propertyStats.setTotal(propertyStats.getTotal() + manageFee);
+            if (isPaid) {
+                propertyStats.setPaid(propertyStats.getPaid() + manageFee);
+            } else {
+                propertyStats.setUnpaid(propertyStats.getUnpaid() + manageFee);
+            }
+            //租金
+            rentStats.setTotal(rentStats.getTotal() + tenantMoney);
+            if (isPaid) {
+                rentStats.setPaid(rentStats.getPaid() + tenantMoney);
+            } else {
+                rentStats.setUnpaid(rentStats.getUnpaid() + tenantMoney);
+            }
+        }
+        overview.setTotalBill(totalStats);
+        overview.setPropertyBill(propertyStats);
+        overview.setRentBill(rentStats);
+        overview.setUtilityBill(utilityStats);
+        return overview;
     }
 
     @Override
@@ -111,6 +150,153 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
         return billMapper.getPageLists(page, qw);
     }
 
+    @Override
+    public WorkbenchChartVo getReceivableChart(WorkbenchQuery query) {
+        // 按“本月”返回每日统计；否则默认“本年”返回每月统计
+        if (query != null && StringUtils.isNotEmpty(query.getMonth())) {
+            String month = query.getMonth(); // 格式 yyyy-MM
+            YearMonth ym = YearMonth.parse(month);
+            int days = ym.lengthOfMonth();
+            List<String> dayLabels = new ArrayList<>();
+            for (int d = 1; d <= days; d++) {
+                dayLabels.add(String.format("%02d", d));
+            }
+            List<Bill> bills = billMapper.selectList(new LambdaQueryWrapper<Bill>().like(Bill::getPayment, month));
+            List<Double> values = new ArrayList<>();
+            for (int d = 1; d <= days; d++) {
+                String prefix = month + "-" + String.format("%02d", d);
+                double sum = 0.0;
+                for (Bill b : bills) {
+                    LocalDateTime deadline = b.getDeadline();
+                    if (deadline != null && deadline.toString().substring(0,10).equals(prefix)) {
+                        sum += b.getTotalPay();
+                    }
+                }
+                values.add(sum);
+            }
+            WorkbenchChartVo vo = new WorkbenchChartVo();
+            vo.setMonths(dayLabels);
+            vo.setValues(values);
+            return vo;
+        } else {
+            String year = (query != null && StringUtils.isNotEmpty(query.getYear())) ? query.getYear() : String.valueOf(YearMonth.now().getYear());
+            List<Bill> bills = billMapper.selectList(new LambdaQueryWrapper<Bill>().like(Bill::getPayment, year));
+            List<String> months = Arrays.asList("01","02","03","04","05","06","07","08","09","10","11","12");
+            List<Double> values = new ArrayList<>();
+            for (String m : months) {
+                double sum = 0.0;
+                for (Bill b : bills) {
+                    String p = b.getPayment();
+                    if (StringUtils.isNotEmpty(p) && p.length() >= 7 && p.substring(0,7).equals(year + "-" + m)) {
+                        sum += b.getTotalPay();
+                    }
+                }
+                values.add(sum);
+            }
+            WorkbenchChartVo vo = new WorkbenchChartVo();
+            vo.setMonths(months);
+            vo.setValues(values);
+            return vo;
+        }
+    }
+
+    @Override
+    public WorkbenchChartVo getPaidChart(WorkbenchQuery query) {
+        if (query != null && StringUtils.isNotEmpty(query.getMonth())) {
+            String month = query.getMonth(); // yyyy-MM
+            YearMonth ym = YearMonth.parse(month);
+            int days = ym.lengthOfMonth();
+            List<String> dayLabels = new ArrayList<>();
+            for (int d = 1; d <= days; d++) {
+                dayLabels.add(String.format("%02d", d));
+            }
+            List<Bill> bills = billMapper.selectList(new LambdaQueryWrapper<Bill>().like(Bill::getPayment, month));
+            List<Double> values = new ArrayList<>();
+            for (int d = 1; d <= days; d++) {
+                String prefix = month + "-" + String.format("%02d", d);
+                double sum = 0.0;
+                for (Bill b : bills) {
+                    LocalDateTime deadline = b.getDeadline();
+                    if (deadline != null && deadline.toString().substring(0,10).equals(prefix) && "1".equals(b.getStatus())) {
+                        sum += b.getTotalPay();
+                    }
+                }
+                values.add(sum);
+            }
+            WorkbenchChartVo vo = new WorkbenchChartVo();
+            vo.setMonths(dayLabels);
+            vo.setValues(values);
+            return vo;
+        } else {
+            String year = (query != null && StringUtils.isNotEmpty(query.getYear())) ? query.getYear() : String.valueOf(YearMonth.now().getYear());
+            List<Bill> bills = billMapper.selectList(new LambdaQueryWrapper<Bill>().like(Bill::getPayment, year));
+            List<String> months = Arrays.asList("01","02","03","04","05","06","07","08","09","10","11","12");
+            List<Double> values = new ArrayList<>();
+            for (String m : months) {
+                double sum = 0.0;
+                for (Bill b : bills) {
+                    String p = b.getPayment();
+                    if (StringUtils.isNotEmpty(p) && p.length() >= 7 && p.substring(0,7).equals(year + "-" + m) && "1".equals(b.getStatus())) {
+                        sum += b.getTotalPay();
+                    }
+                }
+                values.add(sum);
+            }
+            WorkbenchChartVo vo = new WorkbenchChartVo();
+            vo.setMonths(months);
+            vo.setValues(values);
+            return vo;
+        }
+    }
+
+    @Override
+    public WorkbenchChartVo getUnpaidChart(WorkbenchQuery query) {
+        if (query != null && StringUtils.isNotEmpty(query.getMonth())) {
+            String month = query.getMonth(); // yyyy-MM
+            YearMonth ym = YearMonth.parse(month);
+            int days = ym.lengthOfMonth();
+            List<String> dayLabels = new ArrayList<>();
+            for (int d = 1; d <= days; d++) {
+                dayLabels.add(String.format("%02d", d));
+            }
+            List<Bill> bills = billMapper.selectList(new LambdaQueryWrapper<Bill>().like(Bill::getPayment, month));
+            List<Double> values = new ArrayList<>();
+            for (int d = 1; d <= days; d++) {
+                String prefix = month + "-" + String.format("%02d", d);
+                double sum = 0.0;
+                for (Bill b : bills) {
+                    LocalDateTime deadline = b.getDeadline();
+                    if (deadline != null && deadline.toString().substring(0,10).equals(prefix) && !"1".equals(b.getStatus())) {
+                        sum += b.getTotalPay();
+                    }
+                }
+                values.add(sum);
+            }
+            WorkbenchChartVo vo = new WorkbenchChartVo();
+            vo.setMonths(dayLabels);
+            vo.setValues(values);
+            return vo;
+        } else {
+            String year = (query != null && StringUtils.isNotEmpty(query.getYear())) ? query.getYear() : String.valueOf(YearMonth.now().getYear());
+            List<Bill> bills = billMapper.selectList(new LambdaQueryWrapper<Bill>().like(Bill::getPayment, year));
+            List<String> months = Arrays.asList("01","02","03","04","05","06","07","08","09","10","11","12");
+            List<Double> values = new ArrayList<>();
+            for (String m : months) {
+                double sum = 0.0;
+                for (Bill b : bills) {
+                    String p = b.getPayment();
+                    if (StringUtils.isNotEmpty(p) && p.length() >= 7 && p.substring(0,7).equals(year + "-" + m) && !"1".equals(b.getStatus())) {
+                        sum += b.getTotalPay();
+                    }
+                }
+                values.add(sum);
+            }
+            WorkbenchChartVo vo = new WorkbenchChartVo();
+            vo.setMonths(months);
+            vo.setValues(values);
+            return vo;
+        }
+    }
 
 
     //    租户端下的账单查询

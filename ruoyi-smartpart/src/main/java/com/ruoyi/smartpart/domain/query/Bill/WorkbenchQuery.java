@@ -13,4 +13,7 @@ public class WorkbenchQuery {
 
     @ApiModelProperty(value = "月份", example = "2026-02")
     private String month;
+
+    @ApiModelProperty(value = "年份", example = "2026")
+    private String year;
 }

@@ -10,6 +10,7 @@ import com.ruoyi.smartpart.domain.query.Bill.BillQuery;
 import com.ruoyi.smartpart.domain.query.Bill.TenantBillQueryById;
 import com.ruoyi.smartpart.domain.query.Bill.WorkbenchQuery;
 import com.ruoyi.smartpart.domain.vo.Bill.BillListVo;
+import com.ruoyi.smartpart.domain.vo.workbench.WorkbenchChartVo;
 import com.ruoyi.smartpart.domain.vo.workbench.WorkbenchOverviewVo;
 import com.ruoyi.smartpart.utils.PageParam;
 
@@ -30,6 +31,13 @@ public interface BillService extends IService<Bill> {
     Page<BillListVo> getPageLists(PageParam pageParam, BillQuery billQuery);
     Page<BillListVo> getPageListsByTenantId(PageParam pageParam, TenantBillQueryById billQuery);
 
-    WorkbenchOverviewVo getWorkbenchOverview(WorkbenchQuery query);
+    //获取本月份各类收款信息
+    WorkbenchOverviewVo getWorkbenchOverview();
 
+    // 工作台图表：应收款
+    WorkbenchChartVo getReceivableChart(WorkbenchQuery query);
+    // 工作台图表：已收款
+    WorkbenchChartVo getPaidChart(WorkbenchQuery query);
+    // 工作台图表：未收款
+    WorkbenchChartVo getUnpaidChart(WorkbenchQuery query);
 }

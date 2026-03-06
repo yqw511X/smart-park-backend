@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.model.TenantBody;
 import com.ruoyi.smartpart.domain.vo.room.RoomPreviewVo;
@@ -61,6 +62,7 @@ public class ContracPreviewtListVo  {
      */
     @TableField("over_time")
     @ApiModelProperty("结束时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime overTime;
 
     /**
@@ -68,6 +70,7 @@ public class ContracPreviewtListVo  {
      */
     @ApiModelProperty("开始时间")
     @TableField("start_time")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime startTime;
 
 
@@ -77,6 +80,7 @@ public class ContracPreviewtListVo  {
      */
     @TableField("date_sign")
     @ApiModelProperty("签订日期")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime dateSign;
 
 
@@ -174,6 +178,13 @@ public class ContracPreviewtListVo  {
     @ApiModelProperty("月管理费")
     private Double monthFee;
 
+
+    /**
+     * 备注
+     */
+    @TableField("remark")
+    @ApiModelProperty("备注")
+    private String remark;
 
 
 }

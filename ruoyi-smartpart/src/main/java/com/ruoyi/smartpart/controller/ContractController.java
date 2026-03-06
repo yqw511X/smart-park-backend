@@ -5,10 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.TenantBody;
-import com.ruoyi.smartpart.domain.entity.Bill;
-import com.ruoyi.smartpart.domain.entity.Contract;
-import com.ruoyi.smartpart.domain.entity.LeaseCancellation;
-import com.ruoyi.smartpart.domain.entity.Room;
+import com.ruoyi.smartpart.domain.entity.*;
 import com.ruoyi.smartpart.domain.query.Bill.BillInsertQuery;
 import com.ruoyi.smartpart.domain.query.Contract.*;
 import com.ruoyi.smartpart.domain.query.room.RoomQueryByContract;
@@ -21,10 +18,7 @@ import com.ruoyi.smartpart.mapping.ContractMapping;
 import com.ruoyi.smartpart.mapping.LeaseCancellationMapping;
 import com.ruoyi.smartpart.mapping.RoomMapping;
 import com.ruoyi.smartpart.mapping.SysUserMapping;
-import com.ruoyi.smartpart.service.BillService;
-import com.ruoyi.smartpart.service.ContractService;
-import com.ruoyi.smartpart.service.LeaseCancellationService;
-import com.ruoyi.smartpart.service.RoomService;
+import com.ruoyi.smartpart.service.*;
 import com.ruoyi.smartpart.utils.BaseController;
 import com.ruoyi.smartpart.utils.PageDTO;
 import com.ruoyi.smartpart.utils.PageParam;
@@ -74,6 +68,12 @@ public class ContractController extends BaseController {
 
     @Autowired
     private BillService billService;
+
+    @Autowired
+    private FloorService floorService;
+
+    @Autowired
+    private BuildingService buildingService;
 
     @ApiOperation(value = "分页查询合同信息列表",notes = "ruoyi自带的实现方法")
     @GetMapping("/list")
@@ -168,6 +168,7 @@ public class ContractController extends BaseController {
         if (contractTenat != null){
             return Result.fail("该房间已经出租 操作失败");
         }
+
         Room room = roomService.getOne(new LambdaQueryWrapper<Room>()
                 .eq(Room::getRoomId, roomId).eq(Room::getDelFlag, 0));
         if (room == null || !room.getStatus().equals("1")){
@@ -219,7 +220,7 @@ public class ContractController extends BaseController {
         Contract one = contractService.getOne(new LambdaQueryWrapper<Contract>()
                 .eq(Contract::getContractId, contractId).eq(Contract::getDelFlag, 0));
 
-        System.out.println(one.toString());
+
         ContracPreviewtListVo previewtOne = ContractMapping.INSTANCE.toSet(one);
 
         Long roomId = one.getRoomId();
@@ -227,7 +228,18 @@ public class ContractController extends BaseController {
         Room room = roomService.getOne(new LambdaQueryWrapper<Room>()
                 .eq(Room::getRoomId, roomId).eq(Room::getDelFlag, 0));
 
+        Long floorId = room.getFloorId();
+        Long buildingId = room.getBuildingId();
+        Floor floor = floorService.getOne(new LambdaQueryWrapper<Floor>()
+                .eq(Floor::getFloorId, floorId).eq(Floor::getDelFlag, 0));
+
+        Building building = buildingService.getOne(new LambdaQueryWrapper<Building>()
+                .eq(Building::getBuildingId, buildingId).eq(Building::getDelFlag, 0));
+
         RoomPreviewVo preview = RoomMapping.INSTANCE.toPreview(room);
+
+        preview.setFloorName(floor.getFloorName());
+        preview.setBuildingName(building.getBuildingName());
 
 
         previewtOne.setRoomPreviewVo(preview);

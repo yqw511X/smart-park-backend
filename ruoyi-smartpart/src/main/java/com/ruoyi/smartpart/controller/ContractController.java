@@ -250,8 +250,8 @@ public class ContractController extends BaseController {
         TenantBody previewtenant = SysUserMapping.INSTANCE.toPreview(sysUser);
         previewtenant.setHomeAddress(room.getRoomName());
 
-        previewtOne.setTenantBody(previewtenant);
 
+        previewtOne.setTenantBody(previewtenant);
         return  Result.success(previewtOne);
 
     }

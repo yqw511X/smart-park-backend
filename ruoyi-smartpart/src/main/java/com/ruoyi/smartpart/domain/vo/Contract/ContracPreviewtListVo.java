@@ -122,6 +122,13 @@ public class ContracPreviewtListVo  {
 
 
     /**
+     * 租金收租方法（0固定资金，1按日收）
+     */
+    @TableField("tenant_method")
+    @ApiModelProperty("租金收租方法（0固定资金，1按日收）")
+    private String tenantMethod;
+
+    /**
      * 租金类型
      */
     @ApiModelProperty("租金单价")
@@ -157,12 +164,17 @@ public class ContracPreviewtListVo  {
     @TableField("daily_rent")
     private Double dailyRent;
 
+
     /**
-     * 月租金
+     * 固定月租金
      */
     @ApiModelProperty("月租金")
     @TableField("month_rent")
     private Double monthRent;
+
+
+
+
 
     /**
      * 日管理费
@@ -172,11 +184,15 @@ public class ContracPreviewtListVo  {
     private Double dailyFee;
 
     /**
-     * 月管理费
+     * 固定月管理费
      */
     @TableField("month_fee")
     @ApiModelProperty("月管理费")
     private Double monthFee;
+
+
+
+
 
 
     /**

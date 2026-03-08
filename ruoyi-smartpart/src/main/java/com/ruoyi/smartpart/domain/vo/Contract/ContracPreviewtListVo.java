@@ -42,6 +42,13 @@ public class ContracPreviewtListVo  {
     private String contractName;
 
     /**
+     * 合同版本
+     */
+    @ApiModelProperty("合同版本")
+    @TableField("version_num")
+    private String versionNum;
+
+    /**
      * 合同编号
      */
     @ApiModelProperty("合同编号")
@@ -191,9 +198,7 @@ public class ContracPreviewtListVo  {
     private Double monthFee;
 
 
-
-
-
+    
 
     /**
      * 备注

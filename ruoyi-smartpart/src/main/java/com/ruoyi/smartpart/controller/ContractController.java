@@ -262,11 +262,9 @@ public class ContractController extends BaseController {
         Bill bill = billService.getOne(new LambdaQueryWrapper<Bill>()
                 .eq(Bill::getContractId, contractId).eq(Bill::getDelFlag, 0));
 
-        String payment = bill.getPayment();
-        String[] split = payment.split("~", 2);
+
         BillDetailVo detail = BillMapping.INSTANCE.toDetail(bill);
-        detail.setStartPayment(split[0]);
-        detail.setEndPayment(split[1]);
+
 
 
         return  Result.success(detail);
@@ -332,6 +330,7 @@ public class ContractController extends BaseController {
             return Result.fail("该合同不是签约状态,无法进行修改操作");
         }
 
+        // 账单开始 结束时间
         LocalDateTime tenantTime = leaseCancellationQuery.getTenantTime();
 
         LocalDateTime startTime = one.getStartTime();
@@ -360,6 +359,8 @@ public class ContractController extends BaseController {
         billInsertQuery.setDeposit(one.getMortgagePay());
         billInsertQuery.setPayment(startTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")).toString()+"~"
                 +tenantTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")).toString());
+        billInsertQuery.setStartPayment(startTime);
+        billInsertQuery.setEndPayment(tenantTime);
         billInsertQuery.setStatus("0");
         billInsertQuery.setRefundFees(leaseCancellationQuery.getRefundFees());
         billInsertQuery.setTotalPay(leaseCancellationQuery.getTotalPay());

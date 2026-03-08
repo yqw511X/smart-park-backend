@@ -68,6 +68,22 @@ public class BillInsertQuery implements Serializable {
     private String payment;
 
     /**
+     * 账期
+     */
+    @TableField("start_payment")
+    @ApiModelProperty("账期开始时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime startPayment;
+
+    /**
+     * 账期
+     */
+    @TableField("end_payment")
+    @ApiModelProperty("账期开始时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime endPayment;
+
+    /**
      * 收款截止日期
      */
     @TableField("deadline")

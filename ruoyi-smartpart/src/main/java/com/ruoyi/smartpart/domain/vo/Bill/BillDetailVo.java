@@ -40,15 +40,18 @@ public class BillDetailVo {
     /**
      * 账期
      */
-    @ApiModelProperty("账单开始数据")
-    private String startPayment;
-
+    @TableField("start_payment")
+    @ApiModelProperty("账期开始时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime startPayment;
 
     /**
      * 账期
      */
-    @ApiModelProperty("账单结束时间")
-    private String endPayment;
+    @TableField("end_payment")
+    @ApiModelProperty("账期开始时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime endPayment;
 
     /**
      * 收款截止日期

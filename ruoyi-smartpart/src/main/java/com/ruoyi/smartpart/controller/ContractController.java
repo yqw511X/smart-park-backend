@@ -9,15 +9,13 @@ import com.ruoyi.smartpart.domain.entity.*;
 import com.ruoyi.smartpart.domain.query.Bill.BillInsertQuery;
 import com.ruoyi.smartpart.domain.query.Contract.*;
 import com.ruoyi.smartpart.domain.query.room.RoomQueryByContract;
+import com.ruoyi.smartpart.domain.vo.Bill.BillDetailVo;
 import com.ruoyi.smartpart.domain.vo.Contract.ContracPreviewtListVo;
 import com.ruoyi.smartpart.domain.vo.Contract.ContractListVo;
 import com.ruoyi.smartpart.domain.vo.Contract.TenantListVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomByContractListVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomPreviewVo;
-import com.ruoyi.smartpart.mapping.ContractMapping;
-import com.ruoyi.smartpart.mapping.LeaseCancellationMapping;
-import com.ruoyi.smartpart.mapping.RoomMapping;
-import com.ruoyi.smartpart.mapping.SysUserMapping;
+import com.ruoyi.smartpart.mapping.*;
 import com.ruoyi.smartpart.service.*;
 import com.ruoyi.smartpart.utils.BaseController;
 import com.ruoyi.smartpart.utils.PageDTO;
@@ -257,6 +255,25 @@ public class ContractController extends BaseController {
     }
 
 
+    @ApiOperation("预览账单详情")
+    @GetMapping("/bill")
+    public  Result<BillDetailVo> BillPreviewList(@RequestParam("contractId")
+                                                              @Min(value = 1, message = "合同ID必须大于0") Long contractId){
+        Bill bill = billService.getOne(new LambdaQueryWrapper<Bill>()
+                .eq(Bill::getContractId, contractId).eq(Bill::getDelFlag, 0));
+
+        String payment = bill.getPayment();
+        String[] split = payment.split("~", 2);
+        BillDetailVo detail = BillMapping.INSTANCE.toDetail(bill);
+        detail.setStartPayment(split[0]);
+        detail.setEndPayment(split[1]);
+
+
+        return  Result.success(detail);
+
+
+    }
+
 
     @ApiOperation("变更")
     @PutMapping("/change")
@@ -341,7 +358,7 @@ public class ContractController extends BaseController {
         billInsertQuery.setTenantId(one.getTenantId());
         billInsertQuery.setDeadline(one.getDateSign());
         billInsertQuery.setDeposit(one.getMortgagePay());
-        billInsertQuery.setPayment(startTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")).toString()+"-"
+        billInsertQuery.setPayment(startTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")).toString()+"~"
                 +tenantTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")).toString());
         billInsertQuery.setStatus("0");
         billInsertQuery.setRefundFees(leaseCancellationQuery.getRefundFees());
@@ -425,6 +442,9 @@ public class ContractController extends BaseController {
 
 
     }
+
+
+
 
 
 

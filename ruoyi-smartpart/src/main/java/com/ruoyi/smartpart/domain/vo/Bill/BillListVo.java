@@ -96,6 +96,7 @@ public class BillListVo {
      */
     @TableField("deadline")
     @ApiModelProperty("收款截止日期")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime deadline;
 
 

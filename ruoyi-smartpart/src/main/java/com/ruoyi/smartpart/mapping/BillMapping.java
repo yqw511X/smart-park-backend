@@ -4,6 +4,7 @@ import com.ruoyi.smartpart.domain.entity.Bill;
 import com.ruoyi.smartpart.domain.query.Bill.BillInsertQuery;
 import com.ruoyi.smartpart.domain.query.Bill.TenantBillQuery;
 import com.ruoyi.smartpart.domain.query.Bill.TenantBillQueryById;
+import com.ruoyi.smartpart.domain.vo.Bill.BillDetailVo;
 import com.ruoyi.smartpart.domain.vo.workbench.BillStatisticsVo;
 import com.ruoyi.smartpart.domain.vo.workbench.WorkbenchOverviewVo;
 import org.mapstruct.Mapper;
@@ -19,6 +20,7 @@ public interface BillMapping {
 
     Bill toInsert(BillInsertQuery billInsertQuery);
 
+    BillDetailVo toDetail(Bill bill);
     //租户端的查询需求对象
     TenantBillQueryById tenantBillBody(TenantBillQuery tenantBillQuery);
 

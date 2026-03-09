@@ -62,13 +62,7 @@ public class ContractInsertQuery {
     @NotBlank(message = "租金类型不为空(0 元/平方/天 ，1 元/平方/月  )")
     private String tenantType;
 
-    /**
-     * 租金
-     */
-    @ApiModelProperty("租金")
-    @TableField("tenant_money")
-    @NotNull(message = "租金不为空")
-    private Double tenantMoney;
+
 
     /**
      * 租金收租方法（0固定资金，1按日收）
@@ -104,13 +98,7 @@ public class ContractInsertQuery {
     @NotBlank(message = "管理费类型不为空(0 元/平方/天 ，1 元/平方/月  )")
     private String manageMoneyType;
 
-    /**
-     * 管理费
-     */
-    @ApiModelProperty("管理费")
-    @TableField("manage_money")
-    @NotNull(message = "管理费不为空")
-    private Double manageMoney;
+
 
 
 

@@ -23,6 +23,9 @@ import com.ruoyi.system.mapper.SysUserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
+
 /**
  * <p>
  * 合同 服务实现类
@@ -116,16 +119,25 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
             return 0;
         }
 
+        // 合同开始时间 结束时间
+        LocalDateTime startTime = contract.getStartTime();
+
+        LocalDateTime overTime = contract.getOverTime();
+
+
+        Duration duration = Duration.between(startTime, overTime);
+
+        long days = duration.toDays();
+
+
+
+        contract.setManageMoney(contract.getDailyFee()*days);
+        contract.setTenantMoney(contract.getDailyRent()*days);
 
         contract.setStatus("0");
         contract.setVersionNum("0");
 
         return contractMapper.insert(contract);
-
-
-
-
-
 
 
 
@@ -143,6 +155,21 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
     public int updata(ContractUpdataQuery contractUpdataQuery) {
         Contract updata = ContractMapping.INSTANCE.toUpdata(contractUpdataQuery);
 
+        // 合同开始时间 结束时间
+        LocalDateTime startTime = updata.getStartTime();
+
+        LocalDateTime overTime = updata.getOverTime();
+
+
+        Duration duration = Duration.between(startTime, overTime);
+
+        long days = duration.toDays();
+
+
+
+        updata.setManageMoney(updata.getDailyFee()*days);
+        updata.setTenantMoney(updata.getDailyRent()*days);
+
         updata.setStatus("0");
         updata.setVersionNum("0");
 
@@ -152,8 +179,20 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
     @Override
     public int change(Contract contract) {
 
+        // 合同开始时间 结束时间
+        LocalDateTime startTime = contract.getStartTime();
+
+        LocalDateTime overTime = contract.getOverTime();
 
 
+        Duration duration = Duration.between(startTime, overTime);
+
+        long days = duration.toDays();
+
+
+
+        contract.setManageMoney(contract.getDailyFee()*days);
+        contract.setTenantMoney(contract.getDailyRent()*days);
 
         String versionNum = contract.getVersionNum();
 

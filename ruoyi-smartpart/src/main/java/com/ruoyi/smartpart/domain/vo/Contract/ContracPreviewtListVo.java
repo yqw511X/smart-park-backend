@@ -182,7 +182,6 @@ public class ContracPreviewtListVo  {
 
 
 
-
     /**
      * 日管理费
      */
@@ -197,6 +196,19 @@ public class ContracPreviewtListVo  {
     @ApiModelProperty("月管理费")
     private Double monthFee;
 
+    /**
+     * 租金
+     */
+    @ApiModelProperty("租金")
+    @TableField("tenant_money")
+    private Double tenantMoney;
+
+    /**
+     * 管理费
+     */
+    @ApiModelProperty("管理费")
+    @TableField("manage_money")
+    private Double manageMoney;
 
 
 

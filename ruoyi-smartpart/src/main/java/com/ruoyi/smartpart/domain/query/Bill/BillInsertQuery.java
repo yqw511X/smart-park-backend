@@ -128,4 +128,12 @@ public class BillInsertQuery implements Serializable {
     @TableField("total_pay")
     private double totalPay;
 
+    /**
+     * 备注
+     */
+    @TableField("remark")
+    @ApiModelProperty("备注")
+    private String remark;
+
+
 }

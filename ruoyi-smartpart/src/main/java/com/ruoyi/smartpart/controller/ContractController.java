@@ -370,6 +370,7 @@ public class ContractController extends BaseController {
         billInsertQuery.setEndPayment(tenantTime);
         billInsertQuery.setStatus("0");
         billInsertQuery.setRefundFees(leaseCancellationQuery.getRefundFees());
+        billInsertQuery.setRemark(one.getRemark());
         billInsertQuery.setTotalPay(leaseCancellationQuery.getTotalPay());
         if(days>=0){
         billInsertQuery.setOverdue("0");

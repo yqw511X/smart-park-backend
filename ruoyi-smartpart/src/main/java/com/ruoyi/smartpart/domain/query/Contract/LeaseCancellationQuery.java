@@ -78,6 +78,12 @@ public class LeaseCancellationQuery  {
   @NotBlank(message = "退款原因不为空")
   private String leaseReason;
 
+  /**
+   * 备注
+   */
+  @TableField("remark")
+  @ApiModelProperty("备注")
+  private String remark;
 
 
 

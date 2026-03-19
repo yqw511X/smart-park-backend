@@ -1,8 +1,10 @@
 package com.ruoyi.smartpart.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.ruoyi.common.constant.RoomApplicationConstants;
 import com.ruoyi.common.constant.RoomConstants;
+import com.ruoyi.common.constant.RoomUserConstants;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
@@ -16,6 +18,7 @@ import com.ruoyi.smartpart.mapper.FloorMapper;
 import com.ruoyi.smartpart.mapper.RoomMapper;
 import com.ruoyi.smartpart.mapper.TenantApplicationMapper;
 import com.ruoyi.smartpart.mapping.TenantApplicationMapping;
+import com.ruoyi.smartpart.service.RoomService;
 import com.ruoyi.smartpart.service.TenantApplicationService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +51,12 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
     @Autowired
     private BuildingMapper buildingMapper;
 
+    @Autowired
+    private RoomService roomService;
+
+    @Autowired
+    private TenantApplicationService tenantApplicationService;
+
     @Override
     public Integer submitApplication(TenantApplicationSaveQuery saveQuery) {
         // 1. 校验房间是否存在且已上架
@@ -74,7 +83,15 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
             throw new ServiceException("您已申请过该房间，请耐心等待审批");
         }
 
-        // 4. 保存申请信息
+        //4.校验用户目前租房状态
+        //1、是否在租  2、未租是否有申请
+        if( roomService.isUserHaveRoom(userId)){
+            throw new ServiceException("当前您尚有房源处于未退租状态，故暂时无法进行新房屋的租赁事宜");
+        }else if ( tenantApplicationService.hasUnPassApplication(userId)){
+            throw new ServiceException("当前您尚有房源处于申请租赁状态，故暂时无法进行新房屋的租赁事宜");
+        }
+
+        // 5. 保存申请信息
         TenantApplication application = TenantApplicationMapping.INSTANCE.toEntity(saveQuery);
         application.setTenantId(userId);
         application.setApplyTime(LocalDateTime.now());
@@ -104,6 +121,15 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
         if (tenantApplicationMapper.selectCount(applyLqw) > 0) {
             throw new ServiceException("当前您尚有房源处于申请租赁状态，故暂时无法进行新房屋的租赁事宜");
         }
+    }
+
+    @Override
+    public boolean hasUnPassApplication(Long userId) {
+        LambdaQueryWrapper<TenantApplication> lqw = Wrappers.lambdaQuery();
+        lqw.eq(TenantApplication::getTenantId, userId);
+        lqw.eq(TenantApplication::getStatus,
+                RoomApplicationConstants.PENDING_APPROVAL );
+        return tenantApplicationMapper.selectCount(lqw) > 0;
     }
 
     public List<TenantApplicationQuery> selectTenant(String name, String phone,String status) {

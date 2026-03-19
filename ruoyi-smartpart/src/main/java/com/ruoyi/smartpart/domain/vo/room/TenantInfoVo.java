@@ -29,4 +29,7 @@ public class TenantInfoVo implements Serializable {
 
     @ApiModelProperty("家庭地址")
     private String address;
+
+    @ApiModelProperty("房间状态 0未租且无房间申请  1未租但有未通过的房间申请  2有房间")
+    private String roomStatus;
 }

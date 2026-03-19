@@ -28,4 +28,10 @@ public interface TenantApplicationService extends IService<TenantApplication> {
      */
     void checkLeaseStatus(TenantInfoCheckQuery checkQuery);
 
+    /**
+     * 校验用户是否有未通过的房间申请
+     * @param userId 用户id
+     * @return
+     */
+    boolean hasUnPassApplication(Long userId);
 }

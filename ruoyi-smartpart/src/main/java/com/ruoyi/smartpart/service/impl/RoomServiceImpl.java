@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.constant.RoomApplicationConstants;
 import com.ruoyi.common.constant.RoomConstants;
+import com.ruoyi.common.constant.RoomUserConstants;
 import com.ruoyi.common.constant.SqlConstants;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
@@ -22,8 +23,10 @@ import com.ruoyi.smartpart.mapper.RoomRecordMapper;
 import com.ruoyi.smartpart.domain.entity.TenantApplication;
 import com.ruoyi.smartpart.mapper.TenantApplicationMapper;
 import com.ruoyi.smartpart.mapping.RoomMapping;
+import com.ruoyi.smartpart.mapping.SysUserMapping;
 import com.ruoyi.smartpart.service.RoomService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.ruoyi.smartpart.service.TenantApplicationService;
 import com.ruoyi.smartpart.utils.PageParam;
 import com.ruoyi.system.service.ISysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,6 +60,12 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
 
     @Autowired
     private ISysUserService userService;
+
+    @Autowired
+    private RoomService roomService;
+
+    @Autowired
+    private TenantApplicationService tenantApplicationService;
 
     @Override
     public Page<RoomListVo> getPageList(RoomQuery query, PageParam pageParam) {
@@ -105,13 +114,17 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
         if (user == null) {
             throw new ServiceException("用户不存在");
         }
-        TenantInfoVo vo = new TenantInfoVo();
-        vo.setRealName(user.getNickName());
-        vo.setIdCard(user.getIdNum());
-        vo.setEmail(user.getEmail());
-        vo.setPhoneNumber(user.getPhonenumber());
-        vo.setAddress(user.getAddress());
-        return vo;
+        TenantInfoVo info = SysUserMapping.INSTANCE.toInfo(user);
+        //1、是否在租  2、未租是否有申请
+        if( roomService.isUserHaveRoom(userId)){
+            info.setRoomStatus(RoomUserConstants.HAS_ROOM);
+        }else if ( tenantApplicationService.hasUnPassApplication(userId)){
+            info.setRoomStatus(RoomUserConstants.HAS_APPLICATION);
+        }else {
+            info.setRoomStatus(RoomUserConstants.NO_ROOM);
+        }
+
+        return info;
     }
 
     @Override
@@ -247,5 +260,13 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
     @Override
     public int updateRoomUserId(Long roomId, Long userId) {
         return roomMapper.update(null, new UpdateWrapper<Room>().set("user_id", userId).eq("room_id", roomId));
+    }
+
+    @Override
+    public boolean isUserHaveRoom(Long userId) {
+        LambdaQueryWrapper<Room> lqw = Wrappers.lambdaQuery();
+        lqw.eq(Room::getUserId, userId);
+        lqw.eq(Room::getTenantStatus, RoomConstants.RENT);
+        return roomMapper.selectCount(lqw) > 0;
     }
 }

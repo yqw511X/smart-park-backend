@@ -25,7 +25,7 @@ public class TenantInfoVo implements Serializable {
     private String email;
 
     @ApiModelProperty("联系电话")
-    private String phoneNumber;
+    private String phonenumber;
 
     @ApiModelProperty("家庭地址")
     private String address;

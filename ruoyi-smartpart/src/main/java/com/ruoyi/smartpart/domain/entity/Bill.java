@@ -181,7 +181,7 @@ public class Bill implements Serializable {
      * 逻辑删除（0-未删，2-已删）
      */
     @TableField("del_flag")
-    @TableLogic(value = "0", delval = "2")
-    @ApiModelProperty("逻辑删除（0-未删，2-已删）")
+    @TableLogic(value = "0", delval = "1")
+    @ApiModelProperty("逻辑删除（0-未删，1-已删）")
     private Integer delFlag;
 }

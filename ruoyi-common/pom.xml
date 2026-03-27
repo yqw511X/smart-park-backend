@@ -150,20 +150,7 @@
             <artifactId>spring-boot-starter-freemarker</artifactId>
         </dependency>
 
-<!--      mybatisplus依赖，需要将原本的注释了，生成之后再改回来-->
-<!--        <dependency>-->
-<!--            <groupId>com.baomidou</groupId>-->
-<!--            <artifactId>mybatis-plus-boot-starter</artifactId>-->
-<!--            <version>3.5.7</version>-->
-<!--            <exclusions>-->
-<!--                <exclusion>-->
-<!--                    <groupId>org.mybatis</groupId>-->
-<!--                    <artifactId>mybatis-spring</artifactId>-->
-<!--                </exclusion>-->
-<!--            </exclusions>-->
-<!--        </dependency>-->
 
-        <!-- Hutool 核心依赖（包含所有核心工具类，包括 BeanUtil、CollUtil） -->
         <dependency>
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-all</artifactId>

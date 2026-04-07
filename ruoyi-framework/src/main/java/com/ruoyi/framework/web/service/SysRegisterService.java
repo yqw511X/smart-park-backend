@@ -102,7 +102,7 @@ public class SysRegisterService
         }
         else
         {
-            sysUser.setNickName(username);
+            sysUser.setUserName(username);
             sysUser.setPassword(SecurityUtils.encryptPassword(password));
 
             sysUser.setIdNum(idNum);

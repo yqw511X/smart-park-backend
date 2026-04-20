@@ -1,7 +1,9 @@
 package com.ruoyi.smartpart.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.ruoyi.common.constant.RepairOrderConstants;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.create.RepairOrderCreate;
@@ -13,11 +15,15 @@ import com.ruoyi.smartpart.mapper.*;
 import com.ruoyi.smartpart.mapping.RepairOrderMapping;
 import com.ruoyi.smartpart.service.RepairOrderService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.ruoyi.smartpart.utils.TimeUtils;
 import com.ruoyi.system.service.impl.SysUserServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.sql.Time;
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -103,32 +109,33 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
 
     @Override
     public int updateRepairOrderStatus(Long id, String status) {
-        //租户只能 完成维修单(状态值2)  取消维修单(状态值3)
+        //已完成订单和已取消订单无法操作
         RepairOrder repairOrder = repairOrderMapper.selectById(id);
-        if(repairOrder == null || status.equals("1")){
+        if(repairOrder.getStatus().equals(RepairOrderConstants.FINISH)){
+            throw new ServiceException("该维修单已完成，请勿操作！");
+        }else if (repairOrder.getStatus().equals(RepairOrderConstants.CANCELLED)){
+            throw new ServiceException("该维修单已取消，请勿操作！");
+        }
+        //租户只能 完成维修单(状态值2)  取消维修单(状态值3)
+        if(status.equals(RepairOrderConstants.PENDING_ASSIGN) || status.equals(RepairOrderConstants.PENDING_PROCESS)){
             throw new ServiceException("租户只能 完成维修单(状态值2)  取消维修单(状态值3) ");
         }
-
-        if(status.equals("3")){
-            if(repairOrder.getStatus().equals("0") || repairOrder.getStatus().equals("1")){
-                repairOrder.setStatus(status);
-                RepairLog repairLog = new RepairLog();
-                repairLog.setStatus(status);
-                repairLog.setRepairOrderId(repairOrder.getRepairOrderId());
-                repairLog.setOperationTime(repairOrder.getUpdateTime());
-                repairLog.setHuman(sysUserService.selectById(repairOrder.getTenantId()).getNickName());
-                repairLogMapper.insert(repairLog);
-                return repairOrderMapper.updateById(repairOrder);
-            }else{
-                return 0;
+        //完成维修单的前置校验（1）维修单未委派 （2）当前时间早于上门时间！
+        if(status.equals(RepairOrderConstants.FINISH)){
+            if(repairOrder.getStatus().equals(RepairOrderConstants.PENDING_ASSIGN)){
+                throw new ServiceException("该维修单未指派维修工，不能完成");
+            }else if(repairOrder.getStatus().equals(RepairOrderConstants.PENDING_PROCESS) && TimeUtils.isAfterNow(repairOrder.getVisitTime())){
+                throw new ServiceException("当前时间早于上门时间！");
             }
         }
+        //添加维修日志
         repairOrder.setStatus(status);
         RepairLog repairLog = new RepairLog();
         repairLog.setStatus(status);
         repairLog.setRepairOrderId(repairOrder.getRepairOrderId());
         repairLog.setOperationTime(repairOrder.getUpdateTime());
         repairLog.setHuman(sysUserService.selectById(repairOrder.getTenantId()).getNickName());
+        repairLogMapper.insert(repairLog);
         return repairOrderMapper.updateById(repairOrder);
     }
 

@@ -121,7 +121,10 @@ public class RenterController extends BaseController {
 
     @ApiOperation("租赁申请审批")
     @GetMapping("/approveRenterStatus")
-    public TableDataInfo<List<TenantApplicationQuery>> approveRenterStatus(PageParam pageParam,String name ,String phone,String status){
+    public TableDataInfo<List<TenantApplicationQuery>> approveRenterStatus(PageParam pageParam,
+                                                                           @RequestParam(required = false) String name,
+                                                                           @RequestParam(required = false) String phone,
+                                                                           @RequestParam(required = false) String status){
 
 
         try {

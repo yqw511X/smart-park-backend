@@ -1,10 +1,13 @@
 package com.ruoyi.smartpart.domain.query.TenantApplication;
 
 import com.alipay.api.domain.PriceDetailDTO;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
 @Data
@@ -36,10 +39,12 @@ public class TenantApplicationQuery {
         private String phone;
 
         @ApiModelProperty("开始时间")
+        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
         private LocalDateTime startTime;
 
 
         @ApiModelProperty("结束时间")
+        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
         private LocalDateTime endTime;
 
         @ApiModelProperty("审批状态")

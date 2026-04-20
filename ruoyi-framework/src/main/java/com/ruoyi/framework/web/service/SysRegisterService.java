@@ -54,7 +54,12 @@ public class SysRegisterService
         String passwords = registerBody.getPasswords();
         SysUser sysUser = new SysUser();
         sysUser.setUserName(username);
-
+        sysUser.setUserName(username);
+        sysUser.setPassword(SecurityUtils.encryptPassword(password));
+        sysUser.setIdNum(idNum);
+        sysUser.setPhonenumber(phoennumber);
+        sysUser.setRoleId(roleId);
+        sysUser.setNickName(nickname);
 
 
         System.out.println(roleId);
@@ -102,13 +107,7 @@ public class SysRegisterService
         }
         else
         {
-            sysUser.setUserName(username);
-            sysUser.setPassword(SecurityUtils.encryptPassword(password));
 
-            sysUser.setIdNum(idNum);
-            sysUser.setPhonenumber(phoennumber);
-            sysUser.setRoleId(roleId);
-            sysUser.setNickName(nickname);
 
 
             boolean regFlag = userService.registerUser(sysUser);

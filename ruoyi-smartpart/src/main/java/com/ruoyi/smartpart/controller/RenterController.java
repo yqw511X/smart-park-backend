@@ -3,7 +3,11 @@ package com.ruoyi.smartpart.controller;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.smartpart.domain.entity.Room;
+import com.ruoyi.smartpart.domain.entity.TenantApplication;
+import com.ruoyi.smartpart.domain.query.Contract.ContractInsertQuery;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationQuery;
+import com.ruoyi.smartpart.service.ContractService;
 import com.ruoyi.smartpart.service.RoomService;
 import com.ruoyi.smartpart.service.impl.TenantApplicationServiceImpl;
 import com.ruoyi.smartpart.utils.PageParam;
@@ -17,7 +21,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.Base64Utils;
 import org.springframework.web.bind.annotation.*;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
 
 @Api(tags = "租户管理")
 @RestController
@@ -33,6 +41,19 @@ public class RenterController extends BaseController {
 
     @Autowired
     private RoomService roomService;
+
+    @Autowired
+    private ContractService contractService;
+
+    // 编号前缀，可以根据业务类型修改，例如 "CONTRACT_", "BILL_", "ORDER_" 等
+    private static final String PREFIX = "CONTRACT_";
+
+    // 用于生成当日序号的原子计数器
+    private static final AtomicInteger sequenceCounter = new AtomicInteger(0);
+
+    // 日期格式化器，用于生成日期部分
+    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyyMMdd");
+
 
     @ApiOperation("根据用户名查询所有租户")
     @GetMapping("/all")
@@ -105,13 +126,96 @@ public class RenterController extends BaseController {
         return getDataTable(tenantApplicationQueryList1,(long) tenantApplicationQueryList.size());
     }
 
-    @ApiOperation("修改审批状态为通过")
+    @ApiOperation("修改审批状态为通过(同时生成一个待签订的合同)")
     @PostMapping("/approveRenterPass")
     public Result<Integer> approveRenterPass(Long id){
         int i = tenantApplicationService.updateApprovalStatus(id);
         if (i == 0){
             return Result.fail("修改失败");
         }
+
+        TenantApplication tenant = tenantApplicationService.getById(id);
+
+        Room room = roomService.getById(tenant.getRoomId());
+
+
+        ContractInsertQuery contractInsertQuery = new ContractInsertQuery();
+
+        contractInsertQuery.setRoomId(room.getRoomId());
+        if (room.getMoneyType().equals(1)) {
+            contractInsertQuery.setDailyFee(room.getMoney()*room.getArea());
+            contractInsertQuery.setMonthFee(room.getMoney()*room.getArea()*30);
+            contractInsertQuery.setManageUnitPrice(room.getMoney()*room.getArea());
+            contractInsertQuery.setManageMoneyType("0");
+
+        } else if (room.getMoneyType().equals(2)) {
+
+            contractInsertQuery.setDailyFee(room.getMoney()*room.getArea()/30);
+            contractInsertQuery.setMonthFee(room.getMoney()*room.getArea());
+            contractInsertQuery.setManageUnitPrice(room.getMoney()*room.getArea());
+            contractInsertQuery.setManageMoneyType("1");
+
+
+            contractInsertQuery.setManageMoneyType("1");
+        } else if (room.getMoneyType().equals(3)) {
+            contractInsertQuery.setDailyFee(room.getMoney());
+            contractInsertQuery.setMonthFee(room.getMoney()*30);
+            contractInsertQuery.setManageUnitPrice(room.getMoney());
+            contractInsertQuery.setManageMoneyType("0");
+        }else{
+            contractInsertQuery.setDailyFee(room.getMoney()/30);
+            contractInsertQuery.setMonthFee(room.getMoney());
+            contractInsertQuery.setManageUnitPrice(room.getMoney());
+            contractInsertQuery.setManageMoneyType("1");
+
+        }
+
+
+        if (room.getTenantMoneyType().equals(1)) {
+
+            contractInsertQuery.setDailyRent(room.getTenantMoney()*room.getArea());
+            contractInsertQuery.setMonthRent(room.getTenantMoney()*room.getArea()*30);
+            contractInsertQuery.setTenantUnitPrice(room.getTenantMoney()*room.getArea());
+            contractInsertQuery.setTenantType("0");
+
+        } else if (room.getTenantMoneyType().equals(2)) {
+
+            contractInsertQuery.setDailyRent(room.getTenantMoney()*room.getArea()/30);
+            contractInsertQuery.setMonthRent(room.getTenantMoney()*room.getArea());
+            contractInsertQuery.setTenantUnitPrice(room.getTenantMoney()*room.getArea());
+            contractInsertQuery.setTenantType("1");
+
+
+            contractInsertQuery.setManageMoneyType("1");
+        } else if (room.getTenantMoneyType().equals(3)) {
+            contractInsertQuery.setDailyRent(room.getTenantMoney()*room.getArea());
+            contractInsertQuery.setMonthRent(room.getTenantMoney()*room.getArea()*30);
+            contractInsertQuery.setTenantUnitPrice(room.getTenantMoney());
+            contractInsertQuery.setTenantType("0");
+        }else{
+            contractInsertQuery.setDailyRent(room.getTenantMoney()*room.getArea()/30);
+            contractInsertQuery.setMonthRent(room.getTenantMoney()*room.getArea());
+            contractInsertQuery.setTenantUnitPrice(room.getTenantMoney());
+            contractInsertQuery.setTenantType("1");
+
+        }
+
+        contractInsertQuery.setStartTime(tenant.getStartTime());
+        contractInsertQuery.setOverTime(tenant.getEndTime());
+        contractInsertQuery.setTenantId(tenant.getTenantId());
+        contractInsertQuery.setRoomId(tenant.getRoomId());
+
+        contractInsertQuery.setRemark("用户申请租房请求通过自动初始化合同");
+        contractInsertQuery.setContractName(tenant.getApplyName()+"租房请求初始化合同");
+        contractInsertQuery.setContractNum(DATE_FORMAT.format(new Date()));
+
+
+
+
+
+        contractService.insert(contractInsertQuery);
+
+
         return Result.success(i);
     }
 

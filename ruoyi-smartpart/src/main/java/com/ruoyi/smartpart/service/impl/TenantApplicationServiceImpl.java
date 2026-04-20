@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.ruoyi.common.constant.RoomApplicationConstants;
 import com.ruoyi.common.constant.RoomConstants;
 import com.ruoyi.common.constant.RoomUserConstants;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
@@ -21,6 +22,7 @@ import com.ruoyi.smartpart.mapping.TenantApplicationMapping;
 import com.ruoyi.smartpart.service.RoomService;
 import com.ruoyi.smartpart.service.TenantApplicationService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.ruoyi.system.mapper.SysUserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -57,6 +59,9 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
     @Autowired
     private TenantApplicationService tenantApplicationService;
 
+    @Autowired
+    private SysUserMapper sysUserMapper;
+
     @Override
     public Integer submitApplication(TenantApplicationSaveQuery saveQuery) {
         // 1. 校验房间是否存在且已上架
@@ -75,6 +80,7 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
 
         // 3. 校验租户是否已经申请过该房间（且处于待审批状态）
         Long userId = SecurityUtils.getUserId();
+        SysUser sysUser = sysUserMapper.selectUserById(userId);
         LambdaQueryWrapper<TenantApplication> lqw = new LambdaQueryWrapper<>();
         lqw.eq(TenantApplication::getRoomId, saveQuery.getRoomId());
         lqw.eq(TenantApplication::getTenantId, userId);
@@ -98,6 +104,8 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
         application.setStatus(RoomApplicationConstants.PENDING_APPROVAL);
         application.setCreateBy(SecurityUtils.getUsername());
         application.setCreateTime(LocalDateTime.now());
+        application.setApplyName(sysUser.getUserName());
+        application.setContactPhone(sysUser.getPhonenumber());
 
         return tenantApplicationMapper.insert(application);
     }
@@ -147,6 +155,7 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
             }
             String floorName = floorMapper.selectById(room.getFloorId()).getFloorName();
             String buildingName = buildingMapper.selectById(room.getBuildingId()).getBuildingName();
+            SysUser sysUser = sysUserMapper.selectUserById(tenantApplication.getTenantId());
             TenantApplicationQuery tenantApplication1 = new TenantApplicationQuery();
             tenantApplication1.setId(tenantApplication.getId());
             tenantApplication1.setStatus(room.getStatus());
@@ -159,6 +168,7 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
             tenantApplication1.setStartTime(tenantApplication.getStartTime());
             tenantApplication1.setEndTime(tenantApplication.getEndTime());
             tenantApplication1.setApprovalStatus(tenantApplication.getStatus());
+            tenantApplication1.setTenantName(sysUser.getUserName());
             objects.add(tenantApplication1);
 
 

@@ -1,6 +1,7 @@
 package com.ruoyi.smartpart.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.create.RepairOrderCreate;
@@ -9,6 +10,7 @@ import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderMeQuery;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderQuery;
 import com.ruoyi.smartpart.domain.vo.repairorder.*;
 import com.ruoyi.smartpart.mapper.*;
+import com.ruoyi.smartpart.mapping.RepairOrderMapping;
 import com.ruoyi.smartpart.service.RepairOrderService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.ruoyi.system.service.impl.SysUserServiceImpl;
@@ -39,7 +41,8 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
     private SysUserServiceImpl sysUserService;
 
     @Autowired
-    private RoomMapper roomMapper;;
+    private RoomMapper roomMapper;
+    ;
 
     @Autowired
     private BuildingMapper buildingMapper;
@@ -83,7 +86,7 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
     @Override
     public int updateRepairOrder(Long id, Long repairId) {
         RepairOrder repairOrder = repairOrderMapper.selectById(id);
-        if(repairOrder == null){
+        if (repairOrder == null) {
             return 0;
         }
         repairOrder.setRepairId(repairId);
@@ -100,10 +103,12 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
 
     @Override
     public int updateRepairOrderStatus(Long id, String status) {
+        //租户只能 完成维修单(状态值2)  取消维修单(状态值3)
         RepairOrder repairOrder = repairOrderMapper.selectById(id);
         if(repairOrder == null || status.equals("1")){
-            return 0;
+            throw new ServiceException("租户只能 完成维修单(状态值2)  取消维修单(状态值3) ");
         }
+
         if(status.equals("3")){
             if(repairOrder.getStatus().equals("0") || repairOrder.getStatus().equals("1")){
                 repairOrder.setStatus(status);
@@ -135,35 +140,29 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
 
     @Override
     public RepairOrderDtlVo getRepairOrderDtlVo(Long repairOrderId) {
+        //维修单
         RepairOrder repairOrder = repairOrderMapper.selectById(repairOrderId);
-        if(repairOrder == null){
+        if (repairOrder == null) {
             return null;
         }
-        Long roomId = repairOrder.getRoomId();
-        Room room = roomMapper.selectById(roomId);
-        String roomName = room.getRoomName();
-        String parkName = room.getParkName();
-        Long buildingId = room.getBuildingId();
-        Long floorId = room.getFloorId();
-        Building building = buildingMapper.selectById(buildingId);
-        String buildingName = building.getBuildingName();
-        Floor floor = floorMapper.selectById(floorId);
-        String floorName = floor.getFloorName();
-        RepairOrderDtlVo repairOrderDtlVo = new RepairOrderDtlVo();
-        repairOrderDtlVo.setRepairImage(repairOrder.getRepairImage());
-        repairOrderDtlVo.setRemark(repairOrder.getRemark());
-        repairOrderDtlVo.setRepairOrderNum(repairOrder.getRepairNum());
-        repairOrderDtlVo.setVisitTime(repairOrder.getVisitTime());
-        repairOrderDtlVo.setRepairArea(repairOrder.getRepairArea());
-        repairOrderDtlVo.setRepairTime(repairOrder.getRepairTime());
-        repairOrderDtlVo.setContactPhone(repairOrder.getContactPhone());
-        repairOrderDtlVo.setContactName(repairOrder.getContactName());
-        repairOrderDtlVo.setTenantName(sysUserService.selectById(repairOrder.getTenantId()).getNickName());
-        repairOrderDtlVo.setRoomName(roomName);
-        repairOrderDtlVo.setParkName(parkName);
-        repairOrderDtlVo.setBuildingName(buildingName);
-        repairOrderDtlVo.setFloorName(floorName);
-        return repairOrderDtlVo;
+        //房间
+        Room room = roomMapper.selectById(repairOrder.getRoomId());
+        //实体组装
+        String buildingName = null;
+        String floorName = null;
+        try {
+            //楼宇名称
+            buildingName = buildingMapper.selectById(room.getBuildingId()).getBuildingName();
+            //楼层名称
+            floorName = floorMapper.selectById(room.getFloorId()).getFloorName();
+        } catch (Exception e) {
+            throw new ServiceException("维修单对应房间的楼宇和楼层被删除了，无法查询");
+        }
+        RepairOrderDtlVo orderVo = RepairOrderMapping.INSTANCE.toOrderVo(room, repairOrder);
+        orderVo.setTenantName(sysUserService.selectById(repairOrder.getTenantId()).getNickName());
+        orderVo.setBuildingName(buildingName);
+        orderVo.setFloorName(floorName);
+        return orderVo;
     }
 
     @Override

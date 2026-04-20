@@ -22,6 +22,7 @@ import org.springframework.util.Base64Utils;
 import org.springframework.web.bind.annotation.*;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -121,9 +122,41 @@ public class RenterController extends BaseController {
     @ApiOperation("租赁申请审批")
     @PostMapping("/approveRenterStatus")
     public TableDataInfo<List<TenantApplicationQuery>> approveRenterStatus(PageParam pageParam,String name ,String phone,String status){
-        List<TenantApplicationQuery> tenantApplicationQueryList = tenantApplicationService.selectTenant(name,phone,status);
-        List<TenantApplicationQuery> tenantApplicationQueryList1 = tenantApplicationQueryList.subList((pageParam.getPageNum() - 1) * pageParam.getPageSize(), Math.min(pageParam.getPageNum() * pageParam.getPageSize(), tenantApplicationQueryList.size()));
-        return getDataTable(tenantApplicationQueryList1,(long) tenantApplicationQueryList.size());
+
+
+        try {
+            // 参数校验
+            if (pageParam == null) {
+                pageParam = new PageParam(); // 默认第1页，每页10条
+            }
+
+            // 防止负数或零
+            int pageNum = Math.max(1, pageParam.getPageNum());
+            int pageSize = Math.max(1, pageParam.getPageSize());
+
+            List<TenantApplicationQuery> allData = tenantApplicationService.selectTenant(name, phone, status);
+            if (allData == null || allData.isEmpty()) {
+                return getDataTable(new ArrayList<>(), 0L);
+            }
+
+            // 安全分页
+            int total = allData.size();
+            int startIndex = (pageNum - 1) * pageSize;
+            int endIndex = Math.min(startIndex + pageSize, total);
+
+            if (startIndex >= total) {
+                // 页码超出范围，返回空列表
+                return getDataTable(new ArrayList<>(), (long) total);
+            }
+
+            List<TenantApplicationQuery> paginatedList = allData.subList(startIndex, endIndex);
+            return getDataTable(paginatedList, (long) total);
+
+        } catch (Exception e) {
+            return getDataTable(new ArrayList<>(), 0L);
+        }
+
+
     }
 
     @ApiOperation("修改审批状态为通过(同时生成一个待签订的合同)")

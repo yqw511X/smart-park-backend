@@ -11,6 +11,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.entity.TenantApplication;
+import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationChange;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationQuery;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationSaveQuery;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantInfoCheckQuery;
@@ -176,13 +177,15 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
         return objects;
     }
 
-    public int updateApprovalStatus(Long id) {
+    public int updateApprovalStatus(TenantApplicationChange tenantApplicationChange) {
+        Long id = tenantApplicationChange.getId();
 
         TenantApplication tenantApplication = tenantApplicationMapper.selectById(id);
         if (tenantApplication == null) {
             throw new ServiceException("申请不存在");
         }
-        tenantApplication.setStatus(RoomApplicationConstants.APPROVED);
+        tenantApplication.setStatus(tenantApplicationChange.getStatus());
+        tenantApplication.setRemark(tenantApplicationChange.getRemark());
         return tenantApplicationMapper.updateById(tenantApplication);
     }
 }

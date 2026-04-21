@@ -6,6 +6,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.entity.TenantApplication;
 import com.ruoyi.smartpart.domain.query.Contract.ContractInsertQuery;
+import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationChange;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationQuery;
 import com.ruoyi.smartpart.service.ContractService;
 import com.ruoyi.smartpart.service.RoomService;
@@ -162,95 +163,97 @@ public class RenterController extends BaseController {
 
     }
 
-    @ApiOperation("修改审批状态为通过(同时生成一个待签订的合同)")
+    @ApiOperation("修改审批状态修改(通过时生成一个待签订的合同)")
     @PostMapping("/approveRenterPass")
-    public Result<Integer> approveRenterPass(Long id){
-        int i = tenantApplicationService.updateApprovalStatus(id);
+    public Result<Integer> approveRenterPass(TenantApplicationChange tenantApplicationChange){
+        Long id = tenantApplicationChange.getId();
+
+
+        int i = tenantApplicationService.updateApprovalStatus(tenantApplicationChange);
         if (i == 0){
             return Result.fail("修改失败");
         }
 
-        TenantApplication tenant = tenantApplicationService.getById(id);
+        if (tenantApplicationChange.getStatus().equals("1")) {
 
-        Room room = roomService.getById(tenant.getRoomId());
+            TenantApplication tenant = tenantApplicationService.getById(id);
 
-
-        ContractInsertQuery contractInsertQuery = new ContractInsertQuery();
-
-        contractInsertQuery.setRoomId(room.getRoomId());
-        if (room.getMoneyType().equals(1)) {
-            contractInsertQuery.setDailyFee(room.getMoney()*room.getArea());
-            contractInsertQuery.setMonthFee(room.getMoney()*room.getArea()*30);
-            contractInsertQuery.setManageUnitPrice(room.getMoney()*room.getArea());
-            contractInsertQuery.setManageMoneyType("0");
-
-        } else if (room.getMoneyType().equals(2)) {
-
-            contractInsertQuery.setDailyFee(room.getMoney()*room.getArea()/30);
-            contractInsertQuery.setMonthFee(room.getMoney()*room.getArea());
-            contractInsertQuery.setManageUnitPrice(room.getMoney()*room.getArea());
-            contractInsertQuery.setManageMoneyType("1");
+            Room room = roomService.getById(tenant.getRoomId());
 
 
-            contractInsertQuery.setManageMoneyType("1");
-        } else if (room.getMoneyType().equals(3)) {
-            contractInsertQuery.setDailyFee(room.getMoney());
-            contractInsertQuery.setMonthFee(room.getMoney()*30);
-            contractInsertQuery.setManageUnitPrice(room.getMoney());
-            contractInsertQuery.setManageMoneyType("0");
-        }else{
-            contractInsertQuery.setDailyFee(room.getMoney()/30);
-            contractInsertQuery.setMonthFee(room.getMoney());
-            contractInsertQuery.setManageUnitPrice(room.getMoney());
-            contractInsertQuery.setManageMoneyType("1");
+            ContractInsertQuery contractInsertQuery = new ContractInsertQuery();
 
+            contractInsertQuery.setRoomId(room.getRoomId());
+            if (room.getMoneyType().equals(1)) {
+                contractInsertQuery.setDailyFee(room.getMoney() * room.getArea());
+                contractInsertQuery.setMonthFee(room.getMoney() * room.getArea() * 30);
+                contractInsertQuery.setManageUnitPrice(room.getMoney() * room.getArea());
+                contractInsertQuery.setManageMoneyType("0");
+
+            } else if (room.getMoneyType().equals(2)) {
+
+                contractInsertQuery.setDailyFee(room.getMoney() * room.getArea() / 30);
+                contractInsertQuery.setMonthFee(room.getMoney() * room.getArea());
+                contractInsertQuery.setManageUnitPrice(room.getMoney() * room.getArea());
+                contractInsertQuery.setManageMoneyType("1");
+
+
+                contractInsertQuery.setManageMoneyType("1");
+            } else if (room.getMoneyType().equals(3)) {
+                contractInsertQuery.setDailyFee(room.getMoney());
+                contractInsertQuery.setMonthFee(room.getMoney() * 30);
+                contractInsertQuery.setManageUnitPrice(room.getMoney());
+                contractInsertQuery.setManageMoneyType("0");
+            } else {
+                contractInsertQuery.setDailyFee(room.getMoney() / 30);
+                contractInsertQuery.setMonthFee(room.getMoney());
+                contractInsertQuery.setManageUnitPrice(room.getMoney());
+                contractInsertQuery.setManageMoneyType("1");
+
+            }
+
+
+            if (room.getTenantMoneyType().equals(1)) {
+
+                contractInsertQuery.setDailyRent(room.getTenantMoney() * room.getArea());
+                contractInsertQuery.setMonthRent(room.getTenantMoney() * room.getArea() * 30);
+                contractInsertQuery.setTenantUnitPrice(room.getTenantMoney() * room.getArea());
+                contractInsertQuery.setTenantType("0");
+
+            } else if (room.getTenantMoneyType().equals(2)) {
+
+                contractInsertQuery.setDailyRent(room.getTenantMoney() * room.getArea() / 30);
+                contractInsertQuery.setMonthRent(room.getTenantMoney() * room.getArea());
+                contractInsertQuery.setTenantUnitPrice(room.getTenantMoney() * room.getArea());
+                contractInsertQuery.setTenantType("1");
+
+
+                contractInsertQuery.setManageMoneyType("1");
+            } else if (room.getTenantMoneyType().equals(3)) {
+                contractInsertQuery.setDailyRent(room.getTenantMoney() * room.getArea());
+                contractInsertQuery.setMonthRent(room.getTenantMoney() * room.getArea() * 30);
+                contractInsertQuery.setTenantUnitPrice(room.getTenantMoney());
+                contractInsertQuery.setTenantType("0");
+            } else {
+                contractInsertQuery.setDailyRent(room.getTenantMoney() * room.getArea() / 30);
+                contractInsertQuery.setMonthRent(room.getTenantMoney() * room.getArea());
+                contractInsertQuery.setTenantUnitPrice(room.getTenantMoney());
+                contractInsertQuery.setTenantType("1");
+
+            }
+
+            contractInsertQuery.setStartTime(tenant.getStartTime());
+            contractInsertQuery.setOverTime(tenant.getEndTime());
+            contractInsertQuery.setTenantId(tenant.getTenantId());
+            contractInsertQuery.setRoomId(tenant.getRoomId());
+
+            contractInsertQuery.setRemark("用户申请租房请求通过自动初始化合同");
+            contractInsertQuery.setContractName(tenant.getApplyName() + "租房请求初始化合同");
+            contractInsertQuery.setContractNum(DATE_FORMAT.format(new Date()));
+
+
+            contractService.insert(contractInsertQuery);
         }
-
-
-        if (room.getTenantMoneyType().equals(1)) {
-
-            contractInsertQuery.setDailyRent(room.getTenantMoney()*room.getArea());
-            contractInsertQuery.setMonthRent(room.getTenantMoney()*room.getArea()*30);
-            contractInsertQuery.setTenantUnitPrice(room.getTenantMoney()*room.getArea());
-            contractInsertQuery.setTenantType("0");
-
-        } else if (room.getTenantMoneyType().equals(2)) {
-
-            contractInsertQuery.setDailyRent(room.getTenantMoney()*room.getArea()/30);
-            contractInsertQuery.setMonthRent(room.getTenantMoney()*room.getArea());
-            contractInsertQuery.setTenantUnitPrice(room.getTenantMoney()*room.getArea());
-            contractInsertQuery.setTenantType("1");
-
-
-            contractInsertQuery.setManageMoneyType("1");
-        } else if (room.getTenantMoneyType().equals(3)) {
-            contractInsertQuery.setDailyRent(room.getTenantMoney()*room.getArea());
-            contractInsertQuery.setMonthRent(room.getTenantMoney()*room.getArea()*30);
-            contractInsertQuery.setTenantUnitPrice(room.getTenantMoney());
-            contractInsertQuery.setTenantType("0");
-        }else{
-            contractInsertQuery.setDailyRent(room.getTenantMoney()*room.getArea()/30);
-            contractInsertQuery.setMonthRent(room.getTenantMoney()*room.getArea());
-            contractInsertQuery.setTenantUnitPrice(room.getTenantMoney());
-            contractInsertQuery.setTenantType("1");
-
-        }
-
-        contractInsertQuery.setStartTime(tenant.getStartTime());
-        contractInsertQuery.setOverTime(tenant.getEndTime());
-        contractInsertQuery.setTenantId(tenant.getTenantId());
-        contractInsertQuery.setRoomId(tenant.getRoomId());
-
-        contractInsertQuery.setRemark("用户申请租房请求通过自动初始化合同");
-        contractInsertQuery.setContractName(tenant.getApplyName()+"租房请求初始化合同");
-        contractInsertQuery.setContractNum(DATE_FORMAT.format(new Date()));
-
-
-
-
-
-        contractService.insert(contractInsertQuery);
-
 
         return Result.success(i);
     }

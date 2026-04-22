@@ -15,8 +15,9 @@ public class RepairOrderCreate {
     private Long repairOrderId;
     @ApiModelProperty(value = "房间id", required = true)
     private Long roomId;
-    @ApiModelProperty("维修区域")
+    @ApiModelProperty("维修区域0基础设施 1水电设施 2厨房与卫生间设施 3供暖与制冷系统 4公共区域 5固有家电 6安全设施")
     private String repairArea;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("维修时间")
     private LocalDateTime repairTime;
     @ApiModelProperty("维修图片")

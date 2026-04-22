@@ -3,6 +3,7 @@ package com.ruoyi.smartpart.service;
 import com.ruoyi.smartpart.domain.entity.RepairLog;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.ruoyi.smartpart.domain.vo.repairlog.RepairLogProVo;
+import com.ruoyi.smartpart.domain.vo.repairlog.RepairStatusLog;
 
 import java.util.List;
 
@@ -16,5 +17,5 @@ import java.util.List;
  */
 public interface RepairLogService extends IService<RepairLog> {
 
-    List<RepairLogProVo> selectList(Long repairOrderId);
+    RepairStatusLog selectList(Long repairOrderId);
 }

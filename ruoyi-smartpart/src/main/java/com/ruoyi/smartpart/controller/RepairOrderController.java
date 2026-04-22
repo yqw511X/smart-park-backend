@@ -10,6 +10,7 @@ import com.ruoyi.smartpart.domain.entity.RepairOrder;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderMeQuery;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderQuery;
 import com.ruoyi.smartpart.domain.vo.repairlog.RepairLogProVo;
+import com.ruoyi.smartpart.domain.vo.repairlog.RepairStatusLog;
 import com.ruoyi.smartpart.domain.vo.repairorder.*;
 import com.ruoyi.smartpart.service.RepairLogService;
 import com.ruoyi.smartpart.service.RepairOrderService;
@@ -114,9 +115,9 @@ public class RepairOrderController extends BaseController {
 
     @ApiOperation("查询维修进度")
     @GetMapping("/progress/{repairOrderId}")
-    public Result<List<RepairLogProVo>> getRepairOrderProgress(@PathVariable Long repairOrderId){
-        List<RepairLogProVo> repairLogList = repairLogService.selectList(repairOrderId);
-        return Result.success(repairLogList);
+    public Result<RepairStatusLog> getRepairOrderProgress(@PathVariable Long repairOrderId){
+        RepairStatusLog repairLog = repairLogService.selectList(repairOrderId);
+        return Result.success(repairLog);
     }
 
     @ApiOperation("查询维修日志")

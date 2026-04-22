@@ -79,6 +79,7 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
         repairOrderEntity.setVisitTime(repairOrder.getVisitTime());
         repairOrderEntity.setContactName(repairOrder.getContactName());
         repairOrderEntity.setContactPhone(repairOrder.getContactPhone());
+        repairOrderEntity.setRemark(repairOrder.getRemark());
         int insert = repairOrderMapper.insert(repairOrderEntity);
         RepairLog repairLog = new RepairLog();
         repairLog.setStatus("0");

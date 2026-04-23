@@ -2,8 +2,10 @@ package com.ruoyi.smartpart.controller;
 
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.create.RepairOrderCreate;
 import com.ruoyi.smartpart.domain.entity.RepairLog;
 import com.ruoyi.smartpart.domain.entity.RepairOrder;
@@ -16,6 +18,7 @@ import com.ruoyi.smartpart.service.RepairLogService;
 import com.ruoyi.smartpart.service.RepairOrderService;
 import com.ruoyi.smartpart.utils.PageParam;
 import com.ruoyi.smartpart.utils.Result;
+import com.ruoyi.system.domain.renter.RenterAdd;
 import com.ruoyi.system.service.impl.SysUserServiceImpl;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -60,7 +63,9 @@ public class RepairOrderController extends BaseController {
             repairOrderListVo1.setRepairNum(repairOrder.getRepairNum());
             repairOrderListVo1.setStatus(repairOrder.getStatus());
             repairOrderListVo1.setCreateTime(repairOrder.getCreateTime());
-            repairOrderListVo1.setWorkerName(sysUserService.selectById(repairOrder.getRepairId()).getNickName());
+            //维修工可能为空
+            SysUser repairUser = sysUserService.selectUserById(repairOrder.getRepairId());
+            repairOrderListVo1.setWorkerName(StringUtils.isNotNull(repairUser)?repairUser.getNickName():null);
             repairOrderListVo1.setContactName(repairOrder.getContactName());
             repairOrderListVo1.setContactPhone(repairOrder.getContactPhone());
             repairOrderListVo1.setRepairArea(repairOrder.getRepairArea());
@@ -68,7 +73,6 @@ public class RepairOrderController extends BaseController {
         }
         List<RepairOrderListVo> repairOrderListVo1List1 = repairOrderListVo1List.subList((pageParam.getPageNum() - 1) * pageParam.getPageSize(), Math.min(pageParam.getPageNum() * pageParam.getPageSize(), repairOrderListVo1List.size()));
         return getDataTable(repairOrderListVo1List1, (long) repairOrderListVo1List.size());
-
     }
 
 

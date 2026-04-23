@@ -11,7 +11,9 @@
         ro.create_time,
         ro.repair_id,
         ro.tenant_id,
-        ro.repair_area
+        ro.repair_area,
+        ro.contact_name,
+        ro.contact_phone
         FROM repair_order ro
         <where>
             <!-- 第一个条件：and 写在条件前面 -->

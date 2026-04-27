@@ -13,6 +13,6 @@ public class RepairStatusLog {
     @ApiModelProperty("人员信息")
     private List<RepairLogProVo> optionList;
 
-    @ApiModelProperty("维修单状态")
+    @ApiModelProperty("维修单状态（0待分配，1待处理，2已完成，3已取消）")
     private String finalStatus;
 }

@@ -1,7 +1,12 @@
 package com.ruoyi.smartpart.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ruoyi.common.constant.RepairManConstants;
 import com.ruoyi.common.constant.RepairOrderConstants;
+import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
@@ -15,7 +20,10 @@ import com.ruoyi.smartpart.mapper.*;
 import com.ruoyi.smartpart.mapping.RepairOrderMapping;
 import com.ruoyi.smartpart.service.RepairOrderService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.ruoyi.smartpart.utils.PageParam;
 import com.ruoyi.smartpart.utils.TimeUtils;
+import com.ruoyi.system.service.ISysRoleService;
+import com.ruoyi.system.service.impl.SysRoleServiceImpl;
 import com.ruoyi.system.service.impl.SysUserServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -40,6 +48,8 @@ import java.util.concurrent.ThreadLocalRandom;
 @Service
 public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, RepairOrder> implements RepairOrderService {
 
+    @Autowired
+    private ISysRoleService sysRoleService;
     @Autowired
     private RepairOrderMapper repairOrderMapper;
 
@@ -270,6 +280,31 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
         repairOrderMeVo.setUpdateTime(updateTime);
 
         return repairOrderMeVo;
+    }
+
+    @Override
+    public Page<RepairManOrderListVo> getOrderManPage(RepairOrderQuery repairOrderQuery, PageParam pageParam) {
+        //维修工账号校验
+        List<Long> roleIds = sysRoleService.selectRoleListByUserId(SecurityUtils.getUserId());
+        Boolean isRepairMan = false;
+        for(Long roleId:roleIds){
+            if (roleId.equals(RepairManConstants.ROLE_ID)){
+                isRepairMan = true;
+            }
+        }
+        if (!isRepairMan){
+            throw new ServiceException("登录账号非维修工");
+        }
+        //分页参数
+        Page<RepairOrder> page = new Page<>(pageParam.getPageNum(),pageParam.getPageSize());
+        //条件参数
+        LambdaQueryWrapper<RepairOrder> lqw = Wrappers.lambdaQuery();
+        lqw.eq(RepairOrder::getRepairId, SecurityUtils.getUserId());
+        lqw.like(StringUtils.isNotEmpty(repairOrderQuery.getRepairNum()),
+                RepairOrder::getRepairNum,repairOrderQuery.getRepairNum());
+        lqw.eq(StringUtils.isNotEmpty(repairOrderQuery.getStatus()),
+                RepairOrder::getStatus,repairOrderQuery.getStatus());
+        return RepairOrderMapping.INSTANCE.toPage(repairOrderMapper.selectPage(page,lqw));
     }
 
     public static String generatePureNumRepairOrderNum() {

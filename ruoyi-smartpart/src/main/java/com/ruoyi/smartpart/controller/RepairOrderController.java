@@ -1,5 +1,6 @@
 package com.ruoyi.smartpart.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysUser;
@@ -13,7 +14,9 @@ import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderMeQuery;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderQuery;
 import com.ruoyi.smartpart.domain.vo.repairlog.RepairLogProVo;
 import com.ruoyi.smartpart.domain.vo.repairlog.RepairStatusLog;
+import com.ruoyi.smartpart.domain.vo.repairman.RepairManNameListVo;
 import com.ruoyi.smartpart.domain.vo.repairorder.*;
+import com.ruoyi.smartpart.service.MsUserService;
 import com.ruoyi.smartpart.service.RepairLogService;
 import com.ruoyi.smartpart.service.RepairOrderService;
 import com.ruoyi.smartpart.utils.PageParam;
@@ -24,10 +27,12 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.PrimitiveIterator;
 
 /**
  * <p>
@@ -51,6 +56,9 @@ public class RepairOrderController extends BaseController {
 
     @Autowired
     private RepairLogService repairLogService;
+
+    @Autowired
+    private MsUserService msUserService;
 
     @ApiOperation("根据报修单号,工单状态查询工单列表")
     @GetMapping("/list")
@@ -165,15 +173,18 @@ public class RepairOrderController extends BaseController {
         return Result.success(repairLogLi);
     }
 
+    @ApiOperation(value = "查询维修工名称列表🔴")
+    @GetMapping("/repairMan/name")
+    public List<RepairManNameListVo> getRepairNameList(){
+        return msUserService.getRepairManNameList();
+    }
 
-
-
-
-
-
-
-
-
-
+    @ApiOperation(value = "查询工单列表(维修工端)🔴",notes = "测试维修工账号weixiu，密码123456")
+    @GetMapping("/repairMan/list")
+    public TableDataInfo<List<RepairManOrderListVo>> getRepairOrderList(@Validated RepairOrderQuery repairOrderQuery,
+                                                                      @Validated PageParam pageParam) {
+        Page<RepairManOrderListVo> page = repairOrderService.getOrderManPage(repairOrderQuery, pageParam);
+        return getDataTable(page.getRecords(),page.getTotal());
+    }
 
 }

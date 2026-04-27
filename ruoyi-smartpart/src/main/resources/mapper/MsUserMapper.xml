@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.smartpart.mapper.MsUserMapper">
+
+    <select id="getRepairManNameList" resultType="repairManNameListVo">
+        SELECT su.user_id repair_man_id, su.nick_name repair_man_name
+        FROM `sys_user_role` sur
+                 JOIN sys_user su
+                      ON sur.user_id = su.user_id AND su.del_flag = '0'
+        ${ew.customSqlSegment}
+    </select>
+
+</mapper>

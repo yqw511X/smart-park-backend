@@ -1,5 +1,6 @@
 package com.ruoyi.smartpart.mapping;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.smartpart.domain.entity.Bill;
 import com.ruoyi.smartpart.domain.entity.RepairOrder;
@@ -8,6 +9,7 @@ import com.ruoyi.smartpart.domain.query.Bill.BillInsertQuery;
 import com.ruoyi.smartpart.domain.query.Bill.TenantBillQuery;
 import com.ruoyi.smartpart.domain.query.Bill.TenantBillQueryById;
 import com.ruoyi.smartpart.domain.vo.Bill.BillDetailVo;
+import com.ruoyi.smartpart.domain.vo.repairorder.RepairManOrderListVo;
 import com.ruoyi.smartpart.domain.vo.repairorder.RepairOrderDtlVo;
 import com.ruoyi.smartpart.domain.vo.workbench.BillStatisticsVo;
 import com.ruoyi.smartpart.domain.vo.workbench.WorkbenchOverviewVo;
@@ -26,6 +28,9 @@ public interface RepairOrderMapping {
     @Mapping(source = "order.repairNum",target = "repairOrderNum")
     @Mapping(source = "order.remark",target = "remark")
     RepairOrderDtlVo toOrderVo(Room room,RepairOrder order);
+
+    //转维修工订单列表
+    Page<RepairManOrderListVo> toPage(Page<RepairOrder> orderPage);
 
 
 }

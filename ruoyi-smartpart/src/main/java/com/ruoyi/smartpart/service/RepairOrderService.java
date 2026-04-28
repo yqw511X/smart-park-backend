@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.smartpart.domain.create.RepairOrderCreate;
 import com.ruoyi.smartpart.domain.entity.RepairOrder;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.ruoyi.smartpart.domain.query.repairorder.RepairManCreate;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderMeQuery;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderQuery;
 import com.ruoyi.smartpart.domain.vo.repairorder.*;
@@ -26,7 +27,7 @@ public interface RepairOrderService extends IService<RepairOrder> {
 
     int insertRenterOrder(RepairOrderCreate repairOrder);
 
-    int updateRepairOrder(Long id, Long repairId);
+    int updateRepairOrder(RepairManCreate repairManCreate);
 
     int updateRepairOrderStatus(Long id, String status);
 

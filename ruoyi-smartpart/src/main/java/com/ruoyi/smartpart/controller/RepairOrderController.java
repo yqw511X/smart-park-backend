@@ -10,6 +10,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.create.RepairOrderCreate;
 import com.ruoyi.smartpart.domain.entity.RepairLog;
 import com.ruoyi.smartpart.domain.entity.RepairOrder;
+import com.ruoyi.smartpart.domain.query.repairorder.RepairManCreate;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderMeQuery;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderQuery;
 import com.ruoyi.smartpart.domain.vo.repairlog.RepairLogProVo;
@@ -104,10 +105,10 @@ public class RepairOrderController extends BaseController {
         return AjaxResult.success(i);
     }
 
-    @ApiOperation("管理员指派维修工")
+    @ApiOperation("管理员指派维修工🔴")
     @PostMapping("/assign")
-    public Result<Integer> assignRepairOrder(@RequestParam @ApiParam(value = "维修工id", required = true) Long repairId, @RequestParam @ApiParam(value = "工单id", required = true) Long id) {
-        int i = repairOrderService.updateRepairOrder(id, repairId);
+    public Result<Integer> assignRepairOrder(@Validated @RequestBody RepairManCreate repairManCreate) {
+        int i = repairOrderService.updateRepairOrder(repairManCreate);
         return Result.success(i);
     }
 
@@ -173,13 +174,13 @@ public class RepairOrderController extends BaseController {
         return Result.success(repairLogLi);
     }
 
-    @ApiOperation(value = "查询维修工名称列表🔴")
+    @ApiOperation(value = "查询维修工名称列表")
     @GetMapping("/repairMan/name")
     public List<RepairManNameListVo> getRepairNameList(){
         return msUserService.getRepairManNameList();
     }
 
-    @ApiOperation(value = "查询工单列表(维修工端)🔴",notes = "测试维修工账号weixiu，密码123456")
+    @ApiOperation(value = "查询工单列表(维修工端)",notes = "测试维修工账号weixiu，密码123456")
     @GetMapping("/repairMan/list")
     public TableDataInfo<List<RepairManOrderListVo>> getRepairOrderList(@Validated RepairOrderQuery repairOrderQuery,
                                                                       @Validated PageParam pageParam) {

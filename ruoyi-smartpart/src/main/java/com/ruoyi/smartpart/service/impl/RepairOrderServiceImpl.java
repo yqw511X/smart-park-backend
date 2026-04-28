@@ -13,6 +13,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.create.RepairOrderCreate;
 import com.ruoyi.smartpart.domain.entity.*;
+import com.ruoyi.smartpart.domain.query.repairorder.RepairManCreate;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderMeQuery;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderQuery;
 import com.ruoyi.smartpart.domain.vo.repairorder.*;
@@ -101,7 +102,9 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
     }
 
     @Override
-    public int updateRepairOrder(Long id, Long repairId) {
+    public int updateRepairOrder(RepairManCreate repairManCreate) {
+        Long id = repairManCreate.getId();
+        Long repairId = repairManCreate.getRepairId();
         RepairOrder repairOrder = repairOrderMapper.selectById(id);
         if (repairOrder == null) {
             return 0;

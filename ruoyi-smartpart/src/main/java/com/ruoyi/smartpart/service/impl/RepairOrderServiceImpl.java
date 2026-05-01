@@ -218,7 +218,9 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
             repairOrderPageVo.setStatus(repairOrder.getStatus());
             repairOrderPageVo.setRepairOrderId(repairOrder.getRepairOrderId());
             repairOrderPageVo.setContactName(repairOrder.getContactName());
-            repairOrderPageVo.setRepairName(sysUserService.selectById(repairOrder.getRepairId()).getNickName());
+            if(StringUtils.isNotNull(repairOrder.getRepairId())){
+                repairOrderPageVo.setRepairName(sysUserService.selectById(repairOrder.getRepairId()).getNickName());
+            }
             repairOrderPageVo.setContactPhone(repairOrder.getContactPhone());
             objects.add(repairOrderPageVo);
         }

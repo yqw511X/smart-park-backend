@@ -105,7 +105,7 @@ public class RepairOrderController extends BaseController {
         return AjaxResult.success(i);
     }
 
-    @ApiOperation("管理员指派维修工🔴")
+    @ApiOperation("管理员指派维修工")
     @PostMapping("/assign")
     public Result<Integer> assignRepairOrder(@Validated @RequestBody RepairManCreate repairManCreate) {
         int i = repairOrderService.updateRepairOrder(repairManCreate);

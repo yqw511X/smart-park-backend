@@ -8,6 +8,8 @@ import com.ruoyi.system.domain.vo.renter.RenterListVo;
 import org.apache.ibatis.annotations.Param;
 import com.ruoyi.common.core.domain.entity.SysUser;
 
+import javax.validation.constraints.Size;
+
 /**
  * 用户表 数据层
  * 
@@ -149,4 +151,6 @@ public interface SysUserMapper
     int updateRenter(@Param("renterAdd") RenterAdd renterAdd, @Param("userId") Long userId);
 
     RenterAdd selectById(Long userId);
+
+    public SysUser  checkPhonemunberNumUnique(String idNum);
 }

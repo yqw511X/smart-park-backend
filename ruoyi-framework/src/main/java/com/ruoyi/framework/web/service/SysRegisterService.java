@@ -73,6 +73,9 @@ public class SysRegisterService
         if (StringUtils.isEmpty(username))
         {
             msg = "用户名不能为空";
+        }else if (!userService.checkPhonemunberNumUnique(sysUser))
+        {
+            msg = "保存用户失败，电话号已存在";
         }
         else if (StringUtils.isEmpty(password))
         {

@@ -14,6 +14,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.smartpart.domain.entity.Building;
+import com.ruoyi.smartpart.domain.entity.Floor;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.query.room.*;
 import com.ruoyi.smartpart.domain.vo.room.*;
@@ -24,6 +25,7 @@ import com.ruoyi.smartpart.domain.entity.TenantApplication;
 import com.ruoyi.smartpart.mapper.TenantApplicationMapper;
 import com.ruoyi.smartpart.mapping.RoomMapping;
 import com.ruoyi.smartpart.mapping.SysUserMapping;
+import com.ruoyi.smartpart.service.FloorService;
 import com.ruoyi.smartpart.service.RoomService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.ruoyi.smartpart.service.TenantApplicationService;
@@ -67,6 +69,9 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
     @Autowired
     private TenantApplicationService tenantApplicationService;
 
+    @Autowired
+    private FloorService floorService;
+
     @Override
     public Page<RoomListVo> getPageList(RoomQuery query, PageParam pageParam) {
         //条件构造器对象
@@ -93,6 +98,8 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
         qw.eq("r.del_flag", SqlConstants.EXIST);
         // 只查询已上架的房间
         qw.eq("r.status", RoomConstants.SHELVES);
+        // 只查询未租房间
+        qw.eq("r.tenant_status", RoomConstants.NO_RENT);
 
         // 搜索条件
         qw.like(StringUtils.isNotEmpty(query.getRoomName()), "r.room_name", query.getRoomName());
@@ -200,7 +207,13 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
     @Override
     public RoomDetailVo getRoomInfo(Long roomId) {
         Room room = roomMapper.selectById(roomId);
-        return RoomMapping.INSTANCE.toDetailVo(room);
+        Floor floor = floorService.getById(room.getFloorId());
+        RoomDetailVo detailVo = RoomMapping.INSTANCE.toDetailVo(room);
+        //设置楼层名称
+        if ( StringUtils.isNotNull(floor)){
+            detailVo.setFloorName(floor.getFloorName());
+        }
+        return detailVo;
     }
 
     @Override
@@ -226,7 +239,13 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
 
     @Override
     public Integer updateStatus(RoomStatusUpdateQuery query) {
-        Room room = new Room();
+        //房间在租则不能下架
+        Room room = roomMapper.selectById(query.getRoomId());
+        if( room.getTenantStatus().equals(RoomConstants.RENT)
+                && query.getStatus().equals(RoomConstants.NO_RENT)){
+            throw new ServiceException("在租房间，不能下架");
+        }
+        //更改上架状态
         room.setRoomId(query.getRoomId());
         room.setStatus(query.getStatus());
         return roomMapper.updateById(room);

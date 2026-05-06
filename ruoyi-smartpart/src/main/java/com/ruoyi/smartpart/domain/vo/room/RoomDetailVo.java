@@ -24,6 +24,9 @@ public class RoomDetailVo implements Serializable {
     @ApiModelProperty("楼层id")
     private Long floorId;
 
+    @ApiModelProperty("楼层名称")
+    private String floorName;
+
     @ApiModelProperty("房间名称")
     private String roomName;
 

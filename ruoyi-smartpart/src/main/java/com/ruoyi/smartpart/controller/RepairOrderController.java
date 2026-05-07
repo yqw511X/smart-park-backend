@@ -13,6 +13,7 @@ import com.ruoyi.smartpart.domain.entity.RepairOrder;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairManCreate;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderMeQuery;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderQuery;
+import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderTenantQuery;
 import com.ruoyi.smartpart.domain.vo.repairlog.RepairLogProVo;
 import com.ruoyi.smartpart.domain.vo.repairlog.RepairStatusLog;
 import com.ruoyi.smartpart.domain.vo.repairman.RepairManNameListVo;
@@ -87,7 +88,7 @@ public class RepairOrderController extends BaseController {
 
     @ApiOperation("租户端创建工单")
     @PostMapping("/create")
-    public AjaxResult createRepairOrder(@RequestBody RepairOrderCreate repairOrder) {
+    public AjaxResult createRepairOrder(@RequestBody @Validated RepairOrderCreate repairOrder) {
         int i = repairOrderService.insertRenterOrder(repairOrder);
         if(i == 0){
             return AjaxResult.error("创建失败");
@@ -142,7 +143,7 @@ public class RepairOrderController extends BaseController {
 
     @ApiOperation("租户端我的报修")
     @GetMapping("/me")
-    public TableDataInfo<List<RepairOrderPageVo>> getRepairOrderMe(PageParam pageParam, RepairOrderQuery repairOrderQuery){
+    public TableDataInfo<List<RepairOrderPageVo>> getRepairOrderMe(PageParam pageParam, @Validated RepairOrderTenantQuery repairOrderQuery){
 
         List<RepairOrderPageVo> repairOrderMeVoList = repairOrderService.selectRepairTenant(repairOrderQuery);
         List<RepairOrderPageVo> repairOrderMeVoList1 = repairOrderMeVoList.subList((pageParam.getPageNum() - 1) * pageParam.getPageSize(), Math.min(pageParam.getPageNum() * pageParam.getPageSize(), repairOrderMeVoList.size()));

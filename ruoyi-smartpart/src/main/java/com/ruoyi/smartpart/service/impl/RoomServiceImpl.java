@@ -191,6 +191,14 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
 
     @Override
     public Integer createRoom(RoomCreate create) {
+        //同楼宇中不能出现同名房间
+        LambdaQueryWrapper<Room> roomLqw = Wrappers.lambdaQuery();
+        roomLqw.eq(Room::getRoomName, create.getRoomName());
+        roomLqw.eq(Room::getBuildingId, create.getBuildingId());
+        if(roomMapper.selectCount(roomLqw) > 0){
+            throw new ServiceException("同楼宇房间："+create.getRoomName()+"已存在！");
+        }
+
         //根据楼宇id查询所属园区ToDo：校验楼层和楼宇是否一致
         LambdaQueryWrapper<Building> lqw = Wrappers.lambdaQuery();
         lqw.eq(Building::getBuildingId, create.getBuildingId());
@@ -225,7 +233,7 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
         Room exist = roomMapper.selectOne(lqw);
 
         if (StringUtils.isNotNull(exist) && !Objects.equals(exist.getRoomId(), update.getRoomId())) {
-            throw new ServiceException("该楼宇下房间名称‘" + update.getRoomName() + "’已存在！");
+            throw new ServiceException("同楼宇中房间：" + update.getRoomName() + "已存在！");
         }
 
         return roomMapper.updateById(RoomMapping.INSTANCE.toEntity(update));

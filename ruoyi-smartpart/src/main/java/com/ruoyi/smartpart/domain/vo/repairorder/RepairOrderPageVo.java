@@ -13,6 +13,9 @@ public class RepairOrderPageVo {
     @ApiModelProperty("报修单id")
     private Long repairOrderId;
 
+    @ApiModelProperty("报修单号")
+    private String repairNum;
+
     @ApiModelProperty("报修单状态")
     private String status;
 

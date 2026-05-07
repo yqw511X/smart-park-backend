@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -74,12 +75,17 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
             throw new ServiceException("房间未上架，无法申请");
         }
 
-        // 2. 校验房间是否在租
+        // 2. 校验开始时间不能早于当前时间(时间校验)
+        if (saveQuery.getStartTime().before(new Date())) {
+            throw new ServiceException("租房开始时间不能早于当前时间");
+        }
+
+        // 3. 校验房间是否在租
         if (RoomConstants.RENT.equals(room.getTenantStatus())) {
             throw new ServiceException("房间已在租，无法申请");
         }
 
-        // 3. 校验租户是否已经申请过该房间（且处于待审批状态）
+        // 4. 校验租户是否已经申请过该房间（且处于待审批状态）
         Long userId = SecurityUtils.getUserId();
         SysUser sysUser = sysUserMapper.selectUserById(userId);
         LambdaQueryWrapper<TenantApplication> lqw = new LambdaQueryWrapper<>();
@@ -90,7 +96,7 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
             throw new ServiceException("您已申请过该房间，请耐心等待审批");
         }
 
-        //4.校验用户目前租房状态
+        //5.校验用户目前租房状态
         //1、是否在租  2、未租是否有申请
         if( roomService.isUserHaveRoom(userId)){
             throw new ServiceException("当前您尚有房源处于未退租状态，故暂时无法进行新房屋的租赁事宜");
@@ -98,7 +104,7 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
             throw new ServiceException("当前您尚有房源处于申请租赁状态，故暂时无法进行新房屋的租赁事宜");
         }
 
-        // 5. 保存申请信息
+        // 6. 保存申请信息
         TenantApplication application = TenantApplicationMapping.INSTANCE.toEntity(saveQuery);
         application.setTenantId(userId);
         application.setApplyTime(LocalDateTime.now());

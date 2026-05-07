@@ -16,6 +16,7 @@ import com.ruoyi.smartpart.domain.entity.*;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairManCreate;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderMeQuery;
 import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderQuery;
+import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderTenantQuery;
 import com.ruoyi.smartpart.domain.vo.repairorder.*;
 import com.ruoyi.smartpart.mapper.*;
 import com.ruoyi.smartpart.mapping.RepairOrderMapping;
@@ -204,7 +205,7 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
     }
 
     @Override
-    public List<RepairOrderPageVo> selectRepairTenant(RepairOrderQuery repairOrderQuery) {
+    public List<RepairOrderPageVo> selectRepairTenant(RepairOrderTenantQuery repairOrderQuery) {
         LambdaQueryWrapper<RepairOrder> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(RepairOrder::getTenantId, SecurityUtils.getUserId());
         wrapper.like(StringUtils.isNotEmpty(repairOrderQuery.getStatus()), RepairOrder::getStatus, repairOrderQuery.getStatus());
@@ -218,6 +219,7 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
             repairOrderPageVo.setStatus(repairOrder.getStatus());
             repairOrderPageVo.setRepairOrderId(repairOrder.getRepairOrderId());
             repairOrderPageVo.setContactName(repairOrder.getContactName());
+            repairOrderPageVo.setRepairNum(repairOrder.getRepairNum());
             if(StringUtils.isNotNull(repairOrder.getRepairId())){
                 repairOrderPageVo.setRepairName(sysUserService.selectById(repairOrder.getRepairId()).getNickName());
             }

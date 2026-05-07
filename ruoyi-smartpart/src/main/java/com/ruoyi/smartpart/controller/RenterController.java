@@ -25,6 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.Base64Utils;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.constraints.Min;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -261,9 +262,10 @@ public class RenterController extends BaseController {
         return Result.success(i);
     }
 
-    @ApiOperation(value = "查询租户申请审批的租赁房屋详情")
+    @ApiOperation(value = "租赁Id查询租户申请审批的租赁房屋详情")
     @GetMapping("/{id}}")
-    public Result<RoomRecordByApproveVo> approveRoom(@PathVariable  Long id){
+    public Result<RoomRecordByApproveVo> approveRoom(@PathVariable
+                                                          Long id){
 
 
         TenantApplication byId = tenantApplicationService.getById(id);

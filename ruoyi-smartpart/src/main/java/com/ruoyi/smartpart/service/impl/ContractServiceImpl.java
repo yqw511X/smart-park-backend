@@ -217,5 +217,11 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
         return 0;
     }
 
+    @Override
+    public Contract getByRoomId(Long roomId) {
+
+        return contractMapper.getByRoomId(roomId);
+    }
+
 
 }

@@ -31,6 +31,7 @@ public interface ContractMapper extends BaseMapper<Contract> {
     Page<TenantListVo> getPageTenantLists(@Param("page")Page<TenantListVo> page,
                                     @Param(Constants.WRAPPER) Wrapper<SysUser> wrapper);
 
+    Contract getByRoomId(Long RoomId);
 
 
 }

@@ -3,13 +3,16 @@ package com.ruoyi.smartpart.controller;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.smartpart.domain.entity.Contract;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.entity.TenantApplication;
 import com.ruoyi.smartpart.domain.query.Contract.ContractInsertQuery;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationChange;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationQuery;
+import com.ruoyi.smartpart.domain.vo.room.RoomRecordByApproveVo;
 import com.ruoyi.smartpart.service.ContractService;
 import com.ruoyi.smartpart.service.RoomService;
+import com.ruoyi.smartpart.service.TenantApplicationService;
 import com.ruoyi.smartpart.service.impl.TenantApplicationServiceImpl;
 import com.ruoyi.smartpart.utils.PageParam;
 import com.ruoyi.smartpart.utils.Result;
@@ -257,5 +260,40 @@ public class RenterController extends BaseController {
 
         return Result.success(i);
     }
+
+    @ApiOperation(value = "查询租户申请审批的租赁房屋详情")
+    @GetMapping("/{id}}")
+    public Result<RoomRecordByApproveVo> approveRoom(@PathVariable  Long id){
+
+
+        TenantApplication byId = tenantApplicationService.getById(id);
+
+        Long tenantId = byId.getTenantId();
+
+        RenterAdd renterAdd = sysUserService.selectById(tenantId);
+        Contract byRoomId = contractService.getByRoomId(byId.getRoomId());
+
+
+        if(!byId.getStatus().equals("1")){
+            return Result.fail("该租户申请审批未通过不存在租赁房屋详情");
+        }
+
+        RoomRecordByApproveVo roomRecordByApproveVo = new RoomRecordByApproveVo();
+        roomRecordByApproveVo.setNickName(renterAdd.getNickName());
+        roomRecordByApproveVo.setEmail(renterAdd.getEmail());
+        roomRecordByApproveVo.setIdNum(renterAdd.getIdNum());
+        roomRecordByApproveVo.setPhonenumber(renterAdd.getPhonenumber());
+        roomRecordByApproveVo.setStatus(byRoomId.getStatus());
+        roomRecordByApproveVo.setTime(byRoomId.getStartTime());
+        return Result.success(roomRecordByApproveVo);
+    }
+
+
+
+
+
+
+
+
 
 }

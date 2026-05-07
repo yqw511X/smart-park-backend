@@ -37,4 +37,12 @@
         ORDER BY
             t1.create_time DESC
     </select>
+
+    <select id="getByRoomId" resultType="com.ruoyi.smartpart.domain.entity.Contract">
+        SELECT
+            *
+        FROM  contract t1
+        WHERE t1.Room_id=#{RoomId}
+
+    </select>
 </mapper>

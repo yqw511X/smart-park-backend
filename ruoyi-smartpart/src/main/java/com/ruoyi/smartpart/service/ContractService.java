@@ -41,4 +41,5 @@ public interface ContractService extends IService<Contract> {
 
 
    int preview(ContracPreviewtListVo contracPreviewtListVo);
+   Contract  getByRoomId(Long roomId);
 }

@@ -88,7 +88,12 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
         //分页构造器对象
         Page<RoomListVo> page = new Page<>(pageParam.getPageNum(),pageParam.getPageSize());
 
-        return roomMapper.getPageList(qw, page);
+        //上架状态改为boolean值
+        Page<RoomListVo> pageList = roomMapper.getPageList(qw, page);
+        for(RoomListVo room : pageList.getRecords()){
+            room.setStatus( room.getShelveStatus().equals(RoomConstants.SHELVES) );
+        }
+        return pageList;
     }
 
     @Override

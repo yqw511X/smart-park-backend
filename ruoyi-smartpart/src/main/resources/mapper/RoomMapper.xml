@@ -15,7 +15,7 @@
             r.tenant_money,
             r.tenant_money_type,
             r.create_time,
-            r.status
+            r.status shelve_status
         FROM
             room AS r
         LEFT JOIN

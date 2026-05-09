@@ -10,10 +10,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.create.RepairOrderCreate;
 import com.ruoyi.smartpart.domain.entity.RepairLog;
 import com.ruoyi.smartpart.domain.entity.RepairOrder;
-import com.ruoyi.smartpart.domain.query.repairorder.RepairManCreate;
-import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderMeQuery;
-import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderQuery;
-import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderTenantQuery;
+import com.ruoyi.smartpart.domain.query.repairorder.*;
 import com.ruoyi.smartpart.domain.vo.repairlog.RepairLogProVo;
 import com.ruoyi.smartpart.domain.vo.repairlog.RepairStatusLog;
 import com.ruoyi.smartpart.domain.vo.repairman.RepairManNameListVo;
@@ -98,7 +95,8 @@ public class RepairOrderController extends BaseController {
 
     @ApiOperation("租户端修改状态")
     @PostMapping("/cancel")
-    public AjaxResult cancelRepairOrder(@RequestParam @ApiParam(value = "工单id", required = true) Long id,@RequestParam @ApiParam(value = "状态", required = true) String status) {
+    public AjaxResult cancelRepairOrder(@RequestParam @ApiParam(value = "工单id", required = true) Long id,
+                                        @RequestParam @ApiParam(value = "状态（0待分配，1待处理，2已完成，3已取消）", required = true) String status) {
         int i = repairOrderService.updateRepairOrderStatus(id,status);
         if(i == 0){
             return AjaxResult.error("修改失败");
@@ -152,8 +150,8 @@ public class RepairOrderController extends BaseController {
 
     @ApiOperation("租户端修改我的报修")
     @PostMapping("/update")
-    public AjaxResult updateRepairOrder(@RequestBody RepairOrderCreate repairOrderUpdate, @ApiParam(value = "工单id", required = true) Long repairOrderId){
-        int i = repairOrderService.updateRepairOrderTenant(repairOrderUpdate, repairOrderId);
+    public AjaxResult updateRepairOrder(@RequestBody @Validated RepairOrderUpdate repairOrderUpdate){
+        int i = repairOrderService.updateRepairOrderTenant(repairOrderUpdate);
         if(i == 0){
             return AjaxResult.error("修改失败");
         }

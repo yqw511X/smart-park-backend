@@ -4,10 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.smartpart.domain.create.RepairOrderCreate;
 import com.ruoyi.smartpart.domain.entity.RepairOrder;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.ruoyi.smartpart.domain.query.repairorder.RepairManCreate;
-import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderMeQuery;
-import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderQuery;
-import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderTenantQuery;
+import com.ruoyi.smartpart.domain.query.repairorder.*;
 import com.ruoyi.smartpart.domain.vo.repairorder.*;
 import com.ruoyi.smartpart.utils.PageParam;
 import org.springframework.validation.annotation.Validated;
@@ -40,7 +37,7 @@ public interface RepairOrderService extends IService<RepairOrder> {
 
     List<RepairOrderPageVo> selectRepairTenant(RepairOrderTenantQuery repairOrderQuery);
 
-    int updateRepairOrderTenant(RepairOrderCreate repairOrderUpdate, Long repairOrderId);
+    int updateRepairOrderTenant(RepairOrderUpdate repairOrderUpdate);
 
     RepairOrderReDtlVo getRepairOrderReDtlVo(Long repairOrderId);
     RepairOrderMeQuery selectRepairListWorker(Long repairOrderId);

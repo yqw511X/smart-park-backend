@@ -13,10 +13,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.create.RepairOrderCreate;
 import com.ruoyi.smartpart.domain.entity.*;
-import com.ruoyi.smartpart.domain.query.repairorder.RepairManCreate;
-import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderMeQuery;
-import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderQuery;
-import com.ruoyi.smartpart.domain.query.repairorder.RepairOrderTenantQuery;
+import com.ruoyi.smartpart.domain.query.repairorder.*;
 import com.ruoyi.smartpart.domain.vo.repairorder.*;
 import com.ruoyi.smartpart.mapper.*;
 import com.ruoyi.smartpart.mapping.RepairOrderMapping;
@@ -230,12 +227,11 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
     }
 
     @Override
-    public int updateRepairOrderTenant(RepairOrderCreate repairOrderUpdate, Long repairOrderId) {
-        RepairOrder repairOrder = repairOrderMapper.selectById(repairOrderId);
+    public int updateRepairOrderTenant(RepairOrderUpdate repairOrderUpdate) {
+        RepairOrder repairOrder = repairOrderMapper.selectById(repairOrderUpdate.getRepairOrderId());
         if(repairOrder == null){
             return 0;
         }
-        repairOrder.setRoomId(repairOrderUpdate.getRoomId());
         repairOrder.setRepairTime(repairOrderUpdate.getRepairTime());
         repairOrder.setRepairImage(repairOrderUpdate.getRepairImage());
         repairOrder.setContactName(repairOrderUpdate.getContactName());

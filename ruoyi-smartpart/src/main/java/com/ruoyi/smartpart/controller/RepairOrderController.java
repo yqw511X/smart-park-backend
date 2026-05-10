@@ -94,10 +94,9 @@ public class RepairOrderController extends BaseController {
     }
 
     @ApiOperation("租户端修改状态")
-    @PostMapping("/cancel")
-    public AjaxResult cancelRepairOrder(@RequestParam @ApiParam(value = "工单id", required = true) Long id,
-                                        @RequestParam @ApiParam(value = "状态（0待分配，1待处理，2已完成，3已取消）", required = true) String status) {
-        int i = repairOrderService.updateRepairOrderStatus(id,status);
+    @PutMapping("/cancel")
+    public AjaxResult cancelRepairOrder(@RequestBody @Validated RepairOrderStatusUpdate statusUpdate) {
+        int i = repairOrderService.updateRepairOrderStatus(statusUpdate);
         if(i == 0){
             return AjaxResult.error("修改失败");
         }

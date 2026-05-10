@@ -120,7 +120,9 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
     }
 
     @Override
-    public int updateRepairOrderStatus(Long id, String status) {
+    public int updateRepairOrderStatus(RepairOrderStatusUpdate statusUpdate) {
+        Long id = statusUpdate.getId();
+        String status = statusUpdate.getStatus();
         //已完成订单和已取消订单无法操作
         RepairOrder repairOrder = repairOrderMapper.selectById(id);
         if(repairOrder.getStatus().equals(RepairOrderConstants.FINISH)){

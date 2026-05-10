@@ -27,7 +27,7 @@ public interface RepairOrderService extends IService<RepairOrder> {
 
     int updateRepairOrder(RepairManCreate repairManCreate);
 
-    int updateRepairOrderStatus(Long id, String status);
+    int updateRepairOrderStatus(RepairOrderStatusUpdate statusUpdate);
 
     int deleteRepairOrderByIds(Long[] repairOrderIds);
 

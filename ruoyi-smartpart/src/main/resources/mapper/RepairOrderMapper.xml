@@ -16,14 +16,17 @@
         ro.contact_phone
         FROM repair_order ro
         <where>
-            <!-- 第一个条件：and 写在条件前面 -->
+            <!-- 逻辑删除：只查未删除的数据 -->
+            AND ro.del_flag = 0
+
+            <!-- 原有查询条件 -->
             <if test="repairNum != null and repairNum != ''">
                 AND ro.repair_num like concat('%', #{repairNum}, '%')
             </if>
-            <!-- 第二个条件：and 写在条件前面 -->
             <if test="status != null and status != ''">
-                AND ro.status like concat('%', #{status}, '%')
+                AND ro.status = #{status}
             </if>
         </where>
+        ORDER BY ro.repair_time DESC
     </select>
 </mapper>

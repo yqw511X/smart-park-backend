@@ -1,5 +1,6 @@
 package com.ruoyi.smartpart.domain.vo.repairorder;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -19,22 +20,19 @@ public class RepairOrderPageVo {
     @ApiModelProperty("报修单状态")
     private String status;
 
-     @ApiModelProperty("报修单时间")
+    @ApiModelProperty("报修单时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime RepairTime;
 
-     @ApiModelProperty("联系人")
+    @ApiModelProperty("联系人")
     private String contactName;
 
-     @ApiModelProperty("联系电话")
+    @ApiModelProperty("联系电话")
     private String contactPhone;
 
-     @ApiModelProperty("维修工人")
+    @ApiModelProperty("维修工人")
     private String repairName;
 
-     @ApiModelProperty("维修区域")
+    @ApiModelProperty("维修区域")
     private String repairArea;
-
-
-
-
 }

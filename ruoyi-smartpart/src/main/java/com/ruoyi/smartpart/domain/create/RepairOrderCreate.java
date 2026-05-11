@@ -26,6 +26,7 @@ public class RepairOrderCreate {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("维修时间")
     private LocalDateTime repairTime;
+
     @ApiModelProperty("维修图片")
     private String repairImage;
 

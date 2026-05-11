@@ -75,14 +75,21 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
 
     @Override
     public int insertRenterOrder(RepairOrderCreate repairOrder) {
+        //创建工单的前提是用户必须在租
+        LambdaQueryWrapper<Room> lqw = Wrappers.lambdaQuery();
+        lqw.eq(Room::getUserId, SecurityUtils.getUserId());
+        Room myRoom = roomMapper.selectOne(lqw);
+        if( StringUtils.isNull(myRoom) ){
+            throw new ServiceException("无在租房间，无法创建工单！");
+        }
 
         RepairOrder repairOrderEntity = new RepairOrder();
         repairOrderEntity.setTenantId(SecurityUtils.getUserId());
         repairOrderEntity.setStatus("0");
-        repairOrderEntity.setRoomId(repairOrder.getRoomId());
+        repairOrderEntity.setRoomId(myRoom.getRoomId());
         repairOrderEntity.setRepairOrderId(repairOrder.getRepairOrderId());
         repairOrderEntity.setRepairArea(repairOrder.getRepairArea());
-        repairOrderEntity.setRepairTime(repairOrder.getRepairTime());
+        repairOrderEntity.setRepairTime(LocalDateTime.now());
         repairOrderEntity.setRepairImage(repairOrder.getRepairImage());
         repairOrderEntity.setRepairNum(generatePureNumRepairOrderNum());
         repairOrderEntity.setVisitTime(repairOrder.getVisitTime());
@@ -209,6 +216,7 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
         wrapper.eq(RepairOrder::getTenantId, SecurityUtils.getUserId());
         wrapper.like(StringUtils.isNotEmpty(repairOrderQuery.getStatus()), RepairOrder::getStatus, repairOrderQuery.getStatus());
         wrapper.like(StringUtils.isNotEmpty(repairOrderQuery.getRepairNum()), RepairOrder::getRepairNum, repairOrderQuery.getRepairNum());
+        wrapper.orderByDesc(RepairOrder::getRepairTime);
         List<RepairOrder> repairOrders = repairOrderMapper.selectList(wrapper);
         ArrayList<RepairOrderPageVo> objects = new ArrayList<>();
         for (RepairOrder repairOrder : repairOrders) {

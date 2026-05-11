@@ -23,6 +23,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.Base64Utils;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.constraints.Min;
@@ -163,13 +164,11 @@ public class RenterController extends BaseController {
         } catch (Exception e) {
             return getDataTable(new ArrayList<>(), 0L);
         }
-
-
     }
 
     @ApiOperation("修改审批状态修改(通过时生成一个待签订的合同)")
     @PostMapping("/approveRenterPass")
-    public Result<Integer> approveRenterPass(TenantApplicationChange tenantApplicationChange){
+    public Result<Integer> approveRenterPass(@RequestBody @Validated TenantApplicationChange tenantApplicationChange){
         Long id = tenantApplicationChange.getId();
 
 

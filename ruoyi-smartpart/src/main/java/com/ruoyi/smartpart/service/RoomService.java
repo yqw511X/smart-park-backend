@@ -107,6 +107,12 @@ public interface RoomService extends IService<Room> {
      */
     List<RoomRecordVo> getRoomRecordList(Long roomId);
 
+    /**
+     * 更新房间的用户
+     * @param roomId
+     * @param userId
+     * @return
+     */
     int updateRoomUserId(Long roomId, Long userId);
 
     /**

@@ -214,6 +214,8 @@ public class ContractController extends BaseController {
         }
         // 更改合同对应的租赁申请状态
         tenantApplicationService.updateRoomStatusByContractId(contractId);
+        // 对应房间设置房间用户id
+        roomService.updateRoomUserId(one.getRoomId(),one.getTenantId());
 
         return  toResult(contractService.sign(one));
     }

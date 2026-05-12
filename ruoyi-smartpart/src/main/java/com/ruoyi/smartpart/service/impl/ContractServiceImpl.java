@@ -103,20 +103,20 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
      * @return
      */
     @Override
-    public int insert(ContractInsertQuery contractInsertQuery) {
+    public Long insert(ContractInsertQuery contractInsertQuery) {
 
         Contract contract = ContractMapping.INSTANCE.toInsert(contractInsertQuery);
         Long tenantId = contract.getTenantId();
         SysUser sysUser = sysUserMapper.selectUserById(tenantId);
         if (sysUser ==null){
         //  不存在该用户 操作错误
-            return 0;
+            return 0L;
         }
         Long roomId = contract.getRoomId();
         Room room = roomMapper.selectById(roomId);
         if(room ==null){
         //该房间不存在 操作失败
-            return 0;
+            return 0L;
         }
 
         // 合同开始时间 结束时间
@@ -136,11 +136,9 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
 
         contract.setStatus("0");
         contract.setVersionNum("0");
+        contractMapper.insert(contract);
 
-        return contractMapper.insert(contract);
-
-
-
+        return contract.getContractId();
     }
 
     /**
@@ -207,7 +205,6 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
     public int sign(Contract contract) {
 
        contract.setStatus("1");
-
        return  contractMapper.updateById(contract);
 
     }

@@ -22,6 +22,7 @@ import com.ruoyi.system.service.impl.SysUserServiceImpl;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Base64Utils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -168,6 +169,7 @@ public class RenterController extends BaseController {
 
     @ApiOperation("修改审批状态修改(通过时生成一个待签订的合同)")
     @PostMapping("/approveRenterPass")
+    @Transactional(rollbackFor = Exception.class)
     public Result<Integer> approveRenterPass(@RequestBody @Validated TenantApplicationChange tenantApplicationChange){
         Long id = tenantApplicationChange.getId();
 
@@ -254,8 +256,9 @@ public class RenterController extends BaseController {
             contractInsertQuery.setContractName(tenant.getApplyName() + "租房请求初始化合同");
             contractInsertQuery.setContractNum(DATE_FORMAT.format(new Date()));
 
-
-            contractService.insert(contractInsertQuery);
+            //对应该条租房请求设置合同id
+            tenant.setContractId(contractService.insert(contractInsertQuery));
+            tenantApplicationService.updateById(tenant);
         }
 
         return Result.success(i);

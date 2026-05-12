@@ -162,18 +162,6 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
         Page<MyRoomVo> page = new Page<>(pageParam.getPageNum(), pageParam.getPageSize());
 
         Page<MyRoomVo> resultPage = roomMapper.getMyRoomList(qw, page);
-        //处理房屋状态逻辑
-        Long currentUserId = SecurityUtils.getUserId();
-        resultPage.getRecords().forEach(vo -> {
-            // 如果房间是在租状态(1)，且在租用户ID等于当前登录用户ID，则显示为在租(1)，否则显示为未租(2)/退租(1)
-            if (RoomConstants.RENT.equals(vo.getRoomTenantStatus()) && currentUserId.equals(vo.getRoomUserId())) {
-                vo.setTenantStatus("1");
-            } else if( vo.getApprovalStatus().equals(RoomApplicationConstants.APPROVED) && !currentUserId.equals(vo.getRoomUserId())){
-                vo.setTenantStatus("0");
-            } else {
-                vo.setTenantStatus("2");
-            }
-        });
 
         return resultPage;
     }
@@ -285,7 +273,6 @@ public class RoomServiceImpl extends ServiceImpl<RoomMapper, Room> implements Ro
 
     @Override
     public List<RoomRecordVo> getRoomRecordList(Long roomId) {
-        //Todo：待审查
         return roomRecordMapper.selectRoomRecordList(roomId);
     }
 

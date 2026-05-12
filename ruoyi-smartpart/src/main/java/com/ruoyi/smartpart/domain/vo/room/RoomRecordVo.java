@@ -14,7 +14,7 @@ public class RoomRecordVo implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @ApiModelProperty("租户状态(在租、退租等)")
+    @ApiModelProperty("租户状态(0在租、1退租)")
     private String status;
 
     @ApiModelProperty("租户名称")

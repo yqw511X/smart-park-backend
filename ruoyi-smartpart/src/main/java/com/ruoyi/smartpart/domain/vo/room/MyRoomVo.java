@@ -52,16 +52,8 @@ public class MyRoomVo implements Serializable {
     @ApiModelProperty("审批状态(0待审批,1审批通过,2已拒绝,3已取消)")
     private String approvalStatus;
 
-    @ApiModelProperty("房屋状态(0退租 1在租 2未租)")
+    @ApiModelProperty("房屋状态(0退租 1在租)")
     private String tenantStatus;
-
-    /** 辅助判断字段：房间当前的在租用户ID */
-    @JsonIgnore
-    private Long roomUserId;
-
-    /** 辅助判断字段：房间当前的租赁状态 */
-    @JsonIgnore
-    private String roomTenantStatus;
 
     @ApiModelProperty("申请租赁开始时间")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")

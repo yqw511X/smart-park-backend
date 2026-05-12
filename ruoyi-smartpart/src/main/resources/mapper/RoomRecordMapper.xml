@@ -10,11 +10,12 @@
             u.id_num AS idNum,
             u.email,
             u.phonenumber,
-            u.remark AS address
+            u.address
         FROM
             room_record rr
         LEFT JOIN
             sys_user u ON rr.tenant_id = u.user_id
+            AND u.del_flag = 0
         WHERE
             rr.room_id = #{roomId}
             AND rr.del_flag = 0

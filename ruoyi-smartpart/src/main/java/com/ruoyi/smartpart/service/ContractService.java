@@ -20,7 +20,7 @@ import com.ruoyi.smartpart.utils.PageParam;
 public interface ContractService extends IService<Contract> {
 
     /**
-     *    分页查询  资产仓库详情
+     * 分页查询  资产仓库详情
      * @param pageParam  分页条件
      * @param contractQuery 检索条件
      * @return
@@ -29,17 +29,23 @@ public interface ContractService extends IService<Contract> {
 
     Page<TenantListVo> getPageTenantLists(PageParam pageParam, TenantListQuery tenantListQuery);
 
-  int insert(ContractInsertQuery contractInsertQuery);
+    /**
+     * 创建合同
+     * @param contractInsertQuery 合同创建对象
+     * @return 返回合同id
+     */
+    Long insert(ContractInsertQuery contractInsertQuery);
 
-  int updata(ContractUpdataQuery contractUpdataQuery);
+    int updata(ContractUpdataQuery contractUpdataQuery);
 
-  //改变合同信息 --  (已经签订的合同)
-  int change(Contract contract);
+    //改变合同信息 --  (已经签订的合同)
+    int change(Contract contract);
 
-  //修改合同对象信息
-  int sign(Contract contract);
+    //修改合同对象信息
+    int sign(Contract contract);
 
 
-   int preview(ContracPreviewtListVo contracPreviewtListVo);
-   Contract  getByRoomId(Long roomId);
+    int preview(ContracPreviewtListVo contracPreviewtListVo);
+
+    Contract getByRoomId(Long roomId);
 }

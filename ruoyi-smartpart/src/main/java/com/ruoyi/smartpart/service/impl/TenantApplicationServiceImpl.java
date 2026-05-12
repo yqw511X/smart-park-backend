@@ -1,6 +1,7 @@
 package com.ruoyi.smartpart.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.ruoyi.common.constant.RoomApplicationConstants;
 import com.ruoyi.common.constant.RoomConstants;
@@ -96,7 +97,24 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
             throw new ServiceException("您已申请过该房间，请耐心等待审批");
         }
 
-        //5.校验用户目前租房状态
+        // 5. 已被其他租户申请房间(但未过审批)，不允许同时申请
+        LambdaQueryWrapper<TenantApplication> lqwTenantApplication = Wrappers.lambdaQuery();
+        lqwTenantApplication.eq(TenantApplication::getRoomId, saveQuery.getRoomId());
+        lqwTenantApplication.eq(TenantApplication::getStatus, "0");
+        if(tenantApplicationMapper.selectCount(lqwTenantApplication)>0){
+            throw new ServiceException("其他用户申请中");
+        }
+
+        // 6. 已被其他租户申请房间(过审批,但未签订)，不允许同时申请
+        LambdaQueryWrapper<TenantApplication> lqwTenantApplication2 = Wrappers.lambdaQuery();
+        lqwTenantApplication2.eq(TenantApplication::getRoomId, saveQuery.getRoomId());
+        lqwTenantApplication2.eq(TenantApplication::getStatus, "1"); // 审批通过
+        lqwTenantApplication2.isNull(TenantApplication::getRoomStatus); //未签订
+        if(tenantApplicationMapper.selectCount(lqwTenantApplication)>0){
+            throw new ServiceException("其他用户处在房屋待签订状态");
+        }
+
+        //6.校验用户目前租房状态
         //1、是否在租  2、未租是否有申请
         if( roomService.isUserHaveRoom(userId)){
             throw new ServiceException("当前您尚有房源处于未退租状态，故暂时无法进行新房屋的租赁事宜");
@@ -147,11 +165,20 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
         return tenantApplicationMapper.selectCount(lqw) > 0;
     }
 
+    @Override
+    public int updateRoomStatusByContractId(Long contractId) {
+        LambdaUpdateWrapper<TenantApplication> luw = Wrappers.lambdaUpdate();
+        luw.eq(TenantApplication::getContractId, contractId);
+        luw.set(TenantApplication::getRoomStatus, RoomConstants.RENT);
+        return tenantApplicationMapper.update(null, luw);
+    }
+
     public List<TenantApplicationQuery> selectTenant(String name, String phone,String status) {
         LambdaQueryWrapper<TenantApplication> lqw = new LambdaQueryWrapper<>();
         lqw.like(StringUtils.isNotEmpty(name), TenantApplication::getApplyName, name);
         lqw.like(StringUtils.isNotEmpty(phone), TenantApplication::getContactPhone, phone);
         lqw.eq(StringUtils.isNotEmpty(status), TenantApplication::getStatus, status);
+        lqw.orderByDesc(TenantApplication::getApplyTime);
         List<TenantApplication> tenantApplications = tenantApplicationMapper.selectList(lqw);
         ArrayList<TenantApplicationQuery> objects = new ArrayList<>();
         for (TenantApplication tenantApplication : tenantApplications) {

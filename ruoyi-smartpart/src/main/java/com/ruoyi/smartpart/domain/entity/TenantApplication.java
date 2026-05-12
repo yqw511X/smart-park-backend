@@ -78,7 +78,7 @@ public class TenantApplication implements Serializable {
     @ApiModelProperty("申请人姓名")
     private String applyName;
 
-     @TableField("contact_phone")
+    @TableField("contact_phone")
     @ApiModelProperty("申请人手机号")
     private String contactPhone;
 
@@ -88,6 +88,15 @@ public class TenantApplication implements Serializable {
     @TableField("status")
     @ApiModelProperty("状态(0待审批,1审批通过,2已拒绝,3已取消)")
     private String status;
+
+    @TableField("room_status")
+    @ApiModelProperty("房屋状态（0退租 1在租）(当前申请周期中租户对该房间的租赁状态)")
+    private String roomStatus;
+
+
+    @TableField("contract_id")
+    @ApiModelProperty("合同id")
+    private Long contractId;
 
     /**
      * 创建人

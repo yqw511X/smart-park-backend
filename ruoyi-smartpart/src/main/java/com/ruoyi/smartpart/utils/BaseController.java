@@ -107,6 +107,17 @@ public class BaseController
     /**
      * 响应返回结果
      *
+     * @param rows 影响行数
+     * @return 操作结果
+     */
+    protected Result<Void> toResult(Long rows)
+    {
+        return rows > 0 ? Result.success(null) : Result.fail("操作失败");
+    }
+
+    /**
+     * 响应返回结果
+     *
      * @param result 结果
      * @return 操作结果
      */

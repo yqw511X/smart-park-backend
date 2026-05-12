@@ -31,6 +31,7 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -79,6 +80,9 @@ public class ContractController extends BaseController {
 
     @Autowired
     private BuildingService buildingService;
+
+    @Autowired
+    private TenantApplicationService tenantApplicationService;
 
     @ApiOperation(value = "分页查询合同信息列表",notes = "ruoyi自带的实现方法")
     @GetMapping("/list")
@@ -195,6 +199,7 @@ public class ContractController extends BaseController {
 
     @ApiOperation("签订")
     @PostMapping("/sign")
+    @Transactional(rollbackFor = Exception.class)
     public  Result<Void> contractSignById( @RequestParam("contractId")
                                                @Min(value = 1, message = "合同ID必须大于0") Long contractId){
 
@@ -205,17 +210,12 @@ public class ContractController extends BaseController {
         String status = one.getStatus();
 
         if (!status.equals("0")){
-
             return Result.fail("该合同已经签约,该操作");
         }
-
-
+        // 更改合同对应的租赁申请状态
+        tenantApplicationService.updateRoomStatusByContractId(contractId);
 
         return  toResult(contractService.sign(one));
-
-
-
-
     }
 
     @ApiOperation("预览")

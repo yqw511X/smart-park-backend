@@ -34,4 +34,11 @@ public interface TenantApplicationService extends IService<TenantApplication> {
      * @return
      */
     boolean hasUnPassApplication(Long userId);
+
+    /**
+     * 更新申请的租房状态by合同id（更新为在租）
+     * @param contractId 合同id
+     * @return 影响函数
+     */
+    int updateRoomStatusByContractId(Long contractId);
 }

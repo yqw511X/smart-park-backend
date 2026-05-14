@@ -1,5 +1,6 @@
 package com.ruoyi.smartpart.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.utils.SecurityUtils;
@@ -11,6 +12,7 @@ import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationChang
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationQuery;
 import com.ruoyi.smartpart.domain.vo.room.RoomRecordByApproveVo;
 import com.ruoyi.smartpart.service.ContractService;
+import com.ruoyi.smartpart.service.MsUserService;
 import com.ruoyi.smartpart.service.RoomService;
 import com.ruoyi.smartpart.service.TenantApplicationService;
 import com.ruoyi.smartpart.service.impl.TenantApplicationServiceImpl;
@@ -40,7 +42,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 @RequestMapping("/renter")
 public class RenterController extends BaseController {
 
-
     @Autowired
     private SysUserServiceImpl sysUserService;
 
@@ -52,6 +53,9 @@ public class RenterController extends BaseController {
 
     @Autowired
     private ContractService contractService;
+
+    @Autowired
+    private MsUserService msUserService;
 
     // 编号前缀，可以根据业务类型修改，例如 "CONTRACT_", "BILL_", "ORDER_" 等
     private static final String PREFIX = "CONTRACT_";
@@ -66,9 +70,8 @@ public class RenterController extends BaseController {
     @ApiOperation("根据用户名查询所有租户")
     @GetMapping("/all")
     public TableDataInfo<List<RenterListVo>> getRenterList(PageParam pageParam,String username){
-        List<RenterListVo> renterListVo = sysUserService.selectList(username);
-        List<RenterListVo> renterListVo1List = renterListVo.subList((pageParam.getPageNum() - 1) * pageParam.getPageSize(), Math.min(pageParam.getPageNum() * pageParam.getPageSize(), renterListVo.size()));
-        return getDataTable(renterListVo1List,(long) renterListVo.size());
+        Page<RenterListVo> page = msUserService.getRenterList(pageParam, username);
+        return getDataTable(page.getRecords(), page.getTotal());
     }
 
     @PostMapping("/add")

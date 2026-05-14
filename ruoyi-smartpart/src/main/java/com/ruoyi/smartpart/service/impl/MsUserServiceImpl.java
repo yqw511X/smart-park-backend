@@ -24,6 +24,7 @@ import com.ruoyi.smartpart.mapping.BillMapping;
 import com.ruoyi.smartpart.service.BillService;
 import com.ruoyi.smartpart.service.MsUserService;
 import com.ruoyi.smartpart.utils.PageParam;
+import com.ruoyi.system.domain.vo.renter.RenterListVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -47,4 +48,27 @@ public class MsUserServiceImpl extends ServiceImpl<MsUserMapper, MsUser> impleme
         qw.eq("sur.role_id", RepairManConstants.ROLE_ID);
         return msUserMapper.getRepairManNameList(qw);
     }
+
+    @Override
+    public Page<RenterListVo> getRenterList(PageParam pageParam,String renterName) {
+        // 分页对象
+        Page<RenterListVo> page = new Page<>(pageParam.getPageNum(),pageParam.getPageSize());
+        // 条件对象
+        QueryWrapper<MsUser> qw = Wrappers.query();
+        qw.eq("u.del_flag", "0");
+        qw.eq("u.status", "0");
+        qw.like(StringUtils.isNotEmpty(renterName),"u.nick_name",renterName);
+        // 租房状态设置
+        Page<RenterListVo> renterPage = msUserMapper.getRenterList(qw, page);
+        for (RenterListVo renter : renterPage.getRecords()){
+            if(StringUtils.isNotNull(renter.getRoomId())){
+                renter.setStatus("1");
+            }else{
+                renter.setStatus("0");
+            }
+        }
+        return renterPage;
+    }
+
+
 }

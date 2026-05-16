@@ -84,6 +84,9 @@ public class ContractController extends BaseController {
     @Autowired
     private TenantApplicationService tenantApplicationService;
 
+    @Autowired
+    private RoomRecordService roomRecordService;
+
     @ApiOperation(value = "分页查询合同信息列表",notes = "ruoyi自带的实现方法")
     @GetMapping("/list")
     public PageDTO<ContractListVo> list(@Validated PageParam pageParam,
@@ -216,6 +219,8 @@ public class ContractController extends BaseController {
         tenantApplicationService.updateRoomStatusByContractId(contractId);
         // 对应房间设置房间用户id
         roomService.updateRoomUserId(one.getRoomId(),one.getTenantId());
+        // 创建租房记录
+        roomRecordService.createRoomRecord(one.getRoomId(), one.getTenantId(), one.getContractId(), one.getStartTime());
 
         return  toResult(contractService.sign(one));
     }

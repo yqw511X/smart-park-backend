@@ -5,11 +5,15 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Building;
+import com.ruoyi.smartpart.domain.entity.Floor;
+import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.query.Building.BuildingCreate;
 import com.ruoyi.smartpart.domain.query.Building.BuildingUpdate;
 import com.ruoyi.smartpart.domain.vo.Building.BuildingDetailVo;
 import com.ruoyi.smartpart.domain.vo.Building.BuildingNameListVo;
 import com.ruoyi.smartpart.mapper.BuildingMapper;
+import com.ruoyi.smartpart.mapper.FloorMapper;
+import com.ruoyi.smartpart.mapper.RoomMapper;
 import com.ruoyi.smartpart.mapping.BuildingMapping;
 import com.ruoyi.smartpart.service.BuildingService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -17,7 +21,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -34,6 +37,12 @@ public class BuildingServiceImpl extends ServiceImpl<BuildingMapper, Building> i
 
     @Autowired
     private BuildingMapper buildingMapper;
+
+    @Autowired
+    private RoomMapper roomMapper;
+
+    @Autowired
+    private FloorMapper floorMapper;
 
     @Override
     public Integer addBuilding(BuildingCreate create) {
@@ -68,7 +77,29 @@ public class BuildingServiceImpl extends ServiceImpl<BuildingMapper, Building> i
     @Transactional(rollbackFor = Exception.class)
     @Override
     public Integer deleteBuilding(List<Long> buildIds) {
-        //TODO: WJ_删除校验 事务
+        for (Long buildId : buildIds) {
+            // 1. 校验该楼宇下是否有房间在租（userId不为空且tenantStatus为1）
+            LambdaQueryWrapper<Room> roomCheckWrapper = Wrappers.lambdaQuery();
+            roomCheckWrapper.eq(Room::getBuildingId, buildId)
+                            .isNotNull(Room::getUserId)
+                            .eq(Room::getTenantStatus, "1");
+            Long rentedCount = roomMapper.selectCount(roomCheckWrapper);
+            if (rentedCount > 0) {
+                throw new ServiceException("楼宇ID为" + buildId + "的楼宇下有房间正在租赁中，无法删除！");
+            }
+        }
+
+        // 2. 批量删除房间
+        LambdaQueryWrapper<Room> roomDeleteWrapper = Wrappers.lambdaQuery();
+        roomDeleteWrapper.in(Room::getBuildingId, buildIds);
+        roomMapper.delete(roomDeleteWrapper);
+
+        // 3. 批量删除楼层
+        LambdaQueryWrapper<Floor> floorDeleteWrapper = Wrappers.lambdaQuery();
+        floorDeleteWrapper.in(Floor::getBuildingId, buildIds);
+        floorMapper.delete(floorDeleteWrapper);
+
+        // 4. 删除楼宇
         return buildingMapper.deleteBatchIds(buildIds);
     }
 

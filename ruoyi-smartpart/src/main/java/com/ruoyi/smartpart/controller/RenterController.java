@@ -1,16 +1,23 @@
 package com.ruoyi.smartpart.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.smartpart.domain.entity.Contract;
+import com.ruoyi.smartpart.domain.entity.MsUser;
 import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.entity.TenantApplication;
 import com.ruoyi.smartpart.domain.query.Contract.ContractInsertQuery;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationChange;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationQuery;
+import com.ruoyi.smartpart.domain.query.msUser.RenterUpdate;
+import com.ruoyi.smartpart.domain.vo.msUser.RenterDetailVo;
 import com.ruoyi.smartpart.domain.vo.room.RoomRecordByApproveVo;
+import com.ruoyi.smartpart.mapping.MsUserMapping;
 import com.ruoyi.smartpart.service.ContractService;
 import com.ruoyi.smartpart.service.MsUserService;
 import com.ruoyi.smartpart.service.RoomService;
@@ -100,32 +107,25 @@ public class RenterController extends BaseController {
 
     @PutMapping("/update")
     @ApiOperation("更新租户")
-    public Result<Integer> updateRenter(@RequestBody RenterAdd renterAdd, Long userId){
-        // 校验确认密码是否与密码一致
-        if (!renterAdd.getPassword().equals(renterAdd.getConfirmPassword())){
-            return Result.fail("确认密码与密码不一致");
-        }
-        int i = sysUserService.updateRenter(renterAdd,userId);
-        return Result.success(i);
+    public Result<Integer> updateRenter(@RequestBody @Validated RenterUpdate renterUpdate){
+        msUserService.updateRenter(renterUpdate);
+        return Result.success(null);
     }
 
     @GetMapping("/{userId}")
     @ApiOperation("根据ID查询租户(可以在编辑(修改租户)是获取到原来数据)")
-    public Result<RenterAdd> getRenterById(@PathVariable Long userId){
-        RenterAdd renterAdd = sysUserService.selectById(userId);
-        if(renterAdd == null){
+    public Result<RenterDetailVo> getRenterById(@PathVariable Long userId){
+        MsUser user = msUserService.getById(userId);
+        if(user == null){
             return Result.fail("租户不存在");
         }
-        String encodedDbPwd = renterAdd.getPassword();
-        String decodedDbPwd = SecurityUtils.encryptPassword(encodedDbPwd);
-        renterAdd.setPassword(decodedDbPwd);
-        return Result.success(renterAdd);
+        return Result.success(MsUserMapping.INSTANCE.toDetail(user));
     }
 
     @ApiOperation("删除租户(支持批量)")
     @DeleteMapping("/{userIds}")
     public Result<Integer> deleteRenterByIds(@PathVariable Long[] userIds){
-        int i = sysUserService.deleteUserByIds(userIds);
+        int i = msUserService.deleteRenterByIds(userIds);
         return Result.success(i);
     }
 

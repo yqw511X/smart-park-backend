@@ -2,22 +2,25 @@ package com.ruoyi.smartpart.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.ruoyi.common.constant.RoomConstants;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.smartpart.domain.entity.Floor;
+import com.ruoyi.smartpart.domain.entity.Room;
 import com.ruoyi.smartpart.domain.query.floor.FloorCreate;
 import com.ruoyi.smartpart.domain.query.floor.FloorUpdate;
 import com.ruoyi.smartpart.domain.vo.Floor.FloorDetailVo;
 import com.ruoyi.smartpart.mapper.FloorMapper;
+import com.ruoyi.smartpart.mapper.RoomMapper;
 import com.ruoyi.smartpart.mapping.FloorMapping;
 import com.ruoyi.smartpart.service.FloorService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.WeakHashMap;
 
 /**
  * <p>
@@ -32,6 +35,9 @@ public class FloorServiceImpl extends ServiceImpl<FloorMapper, Floor> implements
 
     @Autowired
     private FloorMapper floorMapper;
+
+    @Autowired
+    private RoomMapper roomMapper;
 
     @Override
     public Integer addFloor(FloorCreate create) {
@@ -60,8 +66,19 @@ public class FloorServiceImpl extends ServiceImpl<FloorMapper, Floor> implements
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Integer deleteFloor(List<Long> floorIds) {
-        //TODO：WJ_删除校验
+        LambdaQueryWrapper<Room> checkWrapper = Wrappers.lambdaQuery();
+        checkWrapper.in(Room::getFloorId, floorIds);
+        checkWrapper.eq(Room::getTenantStatus, RoomConstants.RENT);
+        checkWrapper.isNotNull(Room::getUserId);
+        Long count = roomMapper.selectCount(checkWrapper);
+        if (count > 0) {
+            throw new ServiceException("该楼层下存在正在出租的房间，不能删除！");
+        }
+        LambdaQueryWrapper<Room> deleteRoomWrapper = Wrappers.lambdaQuery();
+        deleteRoomWrapper.in(Room::getFloorId, floorIds);
+        roomMapper.delete(deleteRoomWrapper);
         return floorMapper.deleteBatchIds(floorIds);
     }
 

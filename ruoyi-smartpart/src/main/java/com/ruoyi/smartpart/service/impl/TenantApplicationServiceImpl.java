@@ -210,6 +210,22 @@ public class TenantApplicationServiceImpl extends ServiceImpl<TenantApplicationM
         return objects;
     }
 
+    @Override
+    public void checkApprovalStatusChange(TenantApplicationChange tenantApplicationChange) {
+        Long id = tenantApplicationChange.getId();
+        TenantApplication tenantApplication = tenantApplicationMapper.selectById(id);
+        if (tenantApplication == null) {
+            throw new ServiceException("申请不存在");
+        }
+
+        String currentStatus = tenantApplication.getStatus();
+
+        // 如果当前状态不是待审批，则不允许修改
+        if (!RoomApplicationConstants.PENDING_APPROVAL.equals(currentStatus)) {
+            throw new ServiceException("当前状态不允许修改审批状态");
+        }
+    }
+
     public int updateApprovalStatus(TenantApplicationChange tenantApplicationChange) {
         Long id = tenantApplicationChange.getId();
 

@@ -2,6 +2,7 @@ package com.ruoyi.smartpart.service;
 
 import com.ruoyi.smartpart.domain.entity.TenantApplication;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationChange;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationSaveQuery;
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantInfoCheckQuery;
 
@@ -41,4 +42,10 @@ public interface TenantApplicationService extends IService<TenantApplication> {
      * @return 影响函数
      */
     int updateRoomStatusByContractId(Long contractId);
+
+    /**
+     * 校验审批状态是否允许修改
+     * @param tenantApplicationChange 状态修改参数
+     */
+    void checkApprovalStatusChange(TenantApplicationChange tenantApplicationChange);
 }

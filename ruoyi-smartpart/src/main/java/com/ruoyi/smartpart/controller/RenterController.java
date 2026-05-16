@@ -176,6 +176,8 @@ public class RenterController extends BaseController {
     public Result<Integer> approveRenterPass(@RequestBody @Validated TenantApplicationChange tenantApplicationChange){
         Long id = tenantApplicationChange.getId();
 
+        // 前置校验审批状态
+        tenantApplicationService.checkApprovalStatusChange(tenantApplicationChange);
 
         int i = tenantApplicationService.updateApprovalStatus(tenantApplicationChange);
         if (i == 0){

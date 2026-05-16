@@ -6,6 +6,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @ApiModel("维修详情")
 @Data
@@ -28,7 +29,7 @@ public class RepairOrderDtlVo {
     private LocalDateTime visitTime;
 
     @ApiModelProperty("维修图片")
-    private String repairImage;
+    private List<String> repairImage;
 
     @ApiModelProperty("维修单号")
     private String repairOrderNum;

@@ -17,7 +17,7 @@ public class RepairOrderPageVo {
     @ApiModelProperty("报修单号")
     private String repairNum;
 
-    @ApiModelProperty("报修单状态")
+    @ApiModelProperty("报修单状态（0待分配，1待处理，2已完成，3已取消）")
     private String status;
 
     @ApiModelProperty("报修单时间")

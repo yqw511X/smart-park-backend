@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -14,6 +15,7 @@ import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * <p>
@@ -102,8 +104,8 @@ public class RepairOrder implements Serializable {
      * 维修照片
      */
     @ApiModelProperty("维修照片")
-    @TableField("repair_image")
-    private String repairImage;
+    @TableField(value = "repair_image", typeHandler = JacksonTypeHandler.class)
+    private List<String> repairImage;
 
     @ApiModelProperty("联系人")
     @TableField("contact_name")

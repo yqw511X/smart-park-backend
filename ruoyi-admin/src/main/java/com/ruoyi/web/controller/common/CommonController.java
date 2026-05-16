@@ -102,7 +102,8 @@ public class CommonController
      * 通用上传请求（多个）
      */
     @PostMapping("/uploads")
-    public AjaxResult uploadFiles(List<MultipartFile> files) throws Exception
+    @ApiOperation("批量文件上传接口")
+    public AjaxResult uploadFiles(@ApiParam("文件数组") @RequestPart List<MultipartFile> files) throws Exception
     {
         try
         {

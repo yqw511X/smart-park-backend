@@ -8,6 +8,7 @@ import lombok.Data;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @ApiModel(description = "维修单创建对象")
@@ -28,7 +29,7 @@ public class RepairOrderCreate {
     private LocalDateTime repairTime;
 
     @ApiModelProperty("维修图片")
-    private String repairImage;
+    private List<String> repairImage;
 
     @ApiModelProperty("维修描述")
     @NotBlank(message = "维修描述不能为空")

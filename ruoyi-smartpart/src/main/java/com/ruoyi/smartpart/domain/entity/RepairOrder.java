@@ -29,7 +29,7 @@ import java.util.List;
 @Setter
 @ToString
 @Accessors(chain = true)
-@TableName("repair_order")
+@TableName(value = "repair_order",autoResultMap = true)
 @ApiModel(value = "RepairOrder对象", description = "维修单")
 public class RepairOrder implements Serializable {
 

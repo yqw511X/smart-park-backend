@@ -1,7 +1,9 @@
 package com.ruoyi.smartpart.mapping;
 
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.RegisterBody;
 import com.ruoyi.common.core.domain.model.TenantBody;
+import com.ruoyi.smartpart.domain.vo.msUser.RenterInsert;
 import com.ruoyi.smartpart.domain.vo.room.TenantInfoVo;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -20,5 +22,5 @@ public interface SysUserMapping {
     @Mapping(source = "idNum",target = "idCard")
     TenantInfoVo toInfo(SysUser sysUser);
 
-
+    RegisterBody toRenter(RenterInsert renterInsert);
 }

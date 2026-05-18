@@ -1,12 +1,12 @@
-package com.ruoyi.smartpart.controller;
+package com.ruoyi.web.controller.system;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.RegisterBody;
 import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.framework.web.service.SysRegisterService;
 import com.ruoyi.smartpart.domain.entity.Contract;
 import com.ruoyi.smartpart.domain.entity.MsUser;
 import com.ruoyi.smartpart.domain.entity.Room;
@@ -16,12 +16,13 @@ import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationChang
 import com.ruoyi.smartpart.domain.query.TenantApplication.TenantApplicationQuery;
 import com.ruoyi.smartpart.domain.query.msUser.RenterUpdate;
 import com.ruoyi.smartpart.domain.vo.msUser.RenterDetailVo;
+import com.ruoyi.smartpart.domain.vo.msUser.RenterInsert;
 import com.ruoyi.smartpart.domain.vo.room.RoomRecordByApproveVo;
 import com.ruoyi.smartpart.mapping.MsUserMapping;
+import com.ruoyi.smartpart.mapping.SysUserMapping;
 import com.ruoyi.smartpart.service.ContractService;
 import com.ruoyi.smartpart.service.MsUserService;
 import com.ruoyi.smartpart.service.RoomService;
-import com.ruoyi.smartpart.service.TenantApplicationService;
 import com.ruoyi.smartpart.service.impl.TenantApplicationServiceImpl;
 import com.ruoyi.smartpart.utils.PageParam;
 import com.ruoyi.smartpart.utils.Result;
@@ -32,11 +33,9 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.Base64Utils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.constraints.Min;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -64,6 +63,9 @@ public class RenterController extends BaseController {
     @Autowired
     private MsUserService msUserService;
 
+    @Autowired
+    private SysRegisterService registerService;
+
     // 编号前缀，可以根据业务类型修改，例如 "CONTRACT_", "BILL_", "ORDER_" 等
     private static final String PREFIX = "CONTRACT_";
 
@@ -83,26 +85,25 @@ public class RenterController extends BaseController {
 
     @PostMapping("/add")
     @ApiOperation("添加租户")
-    public Result<Integer> addRenter(@RequestBody RenterAdd renterAdd) {
+    public Result<Integer> addRenter(@RequestBody RenterInsert renterAdd) {
         // 校验确认密码是否与密码一致
         if (!renterAdd.getPassword().equals(renterAdd.getConfirmPassword())) {
             return Result.fail("确认密码与密码不一致");
         }
-        int i = sysUserService.insertRenter(renterAdd);
-        if (i == 0) {
-            return Result.fail("添加失败");
-        }
-        if(roomService.getById(renterAdd.getRoomId()) == null || roomService.getById(renterAdd.getRoomId()).getStatus().equals("0")){
-            return Result.fail("房间不存在");
-        }
-        if(roomService.getById(renterAdd.getRoomId()).getUserId() != null){
-            return Result.fail("房间已被占用");
-        }
-        int i1 = roomService.updateRoomUserId(renterAdd.getRoomId(), SecurityUtils.getUserId());
-        if (i1 == 0) {
-            return Result.fail("更新房间用户失败");
-        }
-        return Result.success(i+i1);
+
+
+
+        RegisterBody renter = SysUserMapping.INSTANCE.toRenter(renterAdd);
+        renter.setUsername(renterAdd.getUsername());
+        renter.setNickname(renterAdd.getNickname());
+        renter.setPasswords(renterAdd.getConfirmPassword());
+        renter.setRoleId(3L);
+        System.out.println(renter.toString());
+
+
+        String msg = registerService.register(renter);
+       return StringUtils.isEmpty(msg) ? Result.success(null):Result.fail(msg);
+
     }
 
     @PutMapping("/update")

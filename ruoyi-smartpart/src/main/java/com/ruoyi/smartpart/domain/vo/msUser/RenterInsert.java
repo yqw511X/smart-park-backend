@@ -11,10 +11,10 @@ public class RenterInsert {
 
 
     @ApiModelProperty(value = "账户名", required = true)
-    private String nickname;
+    private String nickName;
 
     @ApiModelProperty(value = "真实姓名", required = true)
-    private String username;
+    private String userName;
 
     @ApiModelProperty(value = "手机号", required = true)
     private String phonenumber;

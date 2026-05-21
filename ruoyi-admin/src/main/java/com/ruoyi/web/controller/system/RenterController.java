@@ -94,8 +94,8 @@ public class RenterController extends BaseController {
 
 
         RegisterBody renter = SysUserMapping.INSTANCE.toRenter(renterAdd);
-        renter.setUsername(renterAdd.getUsername());
-        renter.setNickname(renterAdd.getNickname());
+        renter.setUsername(renterAdd.getUserName());
+        renter.setNickname(renterAdd.getUserName());
         renter.setPasswords(renterAdd.getConfirmPassword());
         renter.setRoleId(3L);
         System.out.println(renter.toString());

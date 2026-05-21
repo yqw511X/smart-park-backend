@@ -102,7 +102,8 @@ public class RenterController extends BaseController {
 
 
         String msg = registerService.register(renter);
-       return StringUtils.isEmpty(msg) ? Result.success(null):Result.fail(msg);
+
+        return StringUtils.isEmpty(msg) ? Result.success(null):Result.fail(msg);
 
     }
 
@@ -110,6 +111,7 @@ public class RenterController extends BaseController {
     @ApiOperation("更新租户")
     public Result<Integer> updateRenter(@RequestBody @Validated RenterUpdate renterUpdate){
         msUserService.updateRenter(renterUpdate);
+
         return Result.success(null);
     }
 

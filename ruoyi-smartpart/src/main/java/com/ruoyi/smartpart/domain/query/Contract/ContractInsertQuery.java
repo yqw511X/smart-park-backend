@@ -81,6 +81,8 @@ public class ContractInsertQuery {
     @NotNull(message = "租金单价不为空")
     private Double tenantUnitPrice;
 
+
+
     /**
      * 租金
      */
@@ -186,7 +188,6 @@ public class ContractInsertQuery {
      */
     @TableField("remark")
     @ApiModelProperty("备注")
-    @NotBlank(message = "备注不为空")
     private String remark;
 
 }

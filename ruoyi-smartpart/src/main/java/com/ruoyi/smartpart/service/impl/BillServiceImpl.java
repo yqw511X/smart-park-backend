@@ -145,7 +145,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
                 billQuery.getStatus());
         qw.eq(StringUtils.isNotEmpty(billQuery.getOverdue()),"t1.overdue",
                 billQuery.getOverdue());
-
+        qw.eq("t1.del_flag","0");
 
         return billMapper.getPageLists(page, qw);
     }

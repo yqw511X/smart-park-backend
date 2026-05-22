@@ -162,6 +162,10 @@ public class ContractController extends BaseController {
 
         return toResult(contractService.insert(contractInsertQuery));
 
+
+
+
+
     }
 
     @ApiOperation("编辑合同")
@@ -379,6 +383,7 @@ public class ContractController extends BaseController {
         billInsertQuery.setRefundFees(leaseCancellationQuery.getRefundFees());
         billInsertQuery.setRemark(one.getRemark());
         billInsertQuery.setTotalPay(leaseCancellationQuery.getTotalPay());
+
         if(days>=0){
         billInsertQuery.setOverdue("0");
             System.out.println("0");

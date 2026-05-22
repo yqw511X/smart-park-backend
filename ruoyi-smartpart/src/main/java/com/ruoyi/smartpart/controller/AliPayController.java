@@ -152,7 +152,7 @@ public class AliPayController extends BaseController {
         Object responseObj = jsonObject.get("alipay_trade_query_response");
         if (!(responseObj instanceof Map)) {
             log.error("解析支付宝查询结果失败，响应体格式异常: {}", queryResult);
-            return "redirect:http://localhost:11345/#/tenantMyBill/mybill";
+            return "redirect:http://localhost:11345/#/tenant/bill";
         }
         Map<String, Object> responseMap = (Map<String, Object>) responseObj;
         log.debug("解析后的响应 Map: {}", responseMap);
@@ -164,10 +164,10 @@ public class AliPayController extends BaseController {
             log.info("订单 {} 支付成功 (同步返回)", outTradeNo);
             // 注意：这里不执行数据库更新，因为同步返回可能被用户中断或伪造。
             modelMap.addAttribute("outTradeNo", outTradeNo);
-            return "redirect:http://localhost:11345/#/tenantMyBill/mybill";
+            return "redirect:http://localhost:11345/#/tenant/bill";
         } else {
             log.info("订单 {} 支付未成功 (同步返回), 状态: {}", outTradeNo, tradeStatus);
-            return "redirect:http://localhost:11345/#/tenantMyBill/mybill";
+            return "redirect:http://localhost:11345/#/tenant/bill";
         }
 
     }

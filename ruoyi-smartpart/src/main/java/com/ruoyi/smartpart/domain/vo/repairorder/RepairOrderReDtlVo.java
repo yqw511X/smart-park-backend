@@ -31,4 +31,7 @@ public class RepairOrderReDtlVo {
 
     @ApiModelProperty("园区")
     private String parkName;
+
+    @ApiModelProperty("公司")
+    private String company = "宜家居服务有限公司";
 }

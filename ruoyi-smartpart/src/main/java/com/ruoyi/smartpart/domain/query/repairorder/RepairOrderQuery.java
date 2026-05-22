@@ -13,7 +13,7 @@ public class RepairOrderQuery {
     @ApiModelProperty("维修单号")
     private String repairNum;
 
-    @ApiModelProperty("维修单状态")
-    @Pattern(regexp = "^$|^[34]$", message = "维修单状态只能为null、3或4")
+    @ApiModelProperty("维修单状态(1待处理 2已完成)")
+    @Pattern(regexp = "^$|^[12]$", message = "维修单状态只能为null、1或2")
     private String status;
 }

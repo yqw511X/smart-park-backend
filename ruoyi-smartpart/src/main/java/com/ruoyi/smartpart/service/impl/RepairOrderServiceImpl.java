@@ -313,6 +313,7 @@ public class RepairOrderServiceImpl extends ServiceImpl<RepairOrderMapper, Repai
         //条件参数
         LambdaQueryWrapper<RepairOrder> lqw = Wrappers.lambdaQuery();
         lqw.eq(RepairOrder::getRepairId, SecurityUtils.getUserId());
+        lqw.ne(RepairOrder::getStatus, RepairOrderConstants.CANCELLED);
         lqw.like(StringUtils.isNotEmpty(repairOrderQuery.getRepairNum()),
                 RepairOrder::getRepairNum,repairOrderQuery.getRepairNum());
         lqw.eq(StringUtils.isNotEmpty(repairOrderQuery.getStatus()),

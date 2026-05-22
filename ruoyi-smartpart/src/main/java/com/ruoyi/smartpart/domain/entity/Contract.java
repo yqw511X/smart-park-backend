@@ -26,7 +26,7 @@ import java.util.Date;
 @TableName("contract")
 @Accessors(chain = true)
 @ApiModel(value = "Contract对象", description = "合同")
-public class Contract implements Serializable {
+public class Contract {
 
   private static final long serialVersionUID = 1L;
 

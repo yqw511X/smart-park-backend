@@ -160,6 +160,8 @@ public class ContractController extends BaseController {
         }
 
 
+
+
         return toResult(contractService.insert(contractInsertQuery));
 
 

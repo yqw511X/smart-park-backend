@@ -194,7 +194,6 @@ public class ContractChangeQuery {
      */
     @TableField("remark")
     @ApiModelProperty("备注")
-    @NotBlank(message = "备注不为空")
     private String remark;
 
 

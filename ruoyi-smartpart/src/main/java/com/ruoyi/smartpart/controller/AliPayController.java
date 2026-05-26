@@ -164,10 +164,10 @@ public class AliPayController extends BaseController {
             log.info("订单 {} 支付成功 (同步返回)", outTradeNo);
             // 注意：这里不执行数据库更新，因为同步返回可能被用户中断或伪造。
             modelMap.addAttribute("outTradeNo", outTradeNo);
-            return "redirect:http://localhost:11345/#/assetManagement/bill";
+            return "redirect:http://localhost/#/tenantMyBill/myBill";
         } else {
             log.info("订单 {} 支付未成功 (同步返回), 状态: {}", outTradeNo, tradeStatus);
-            return "redirect:http://localhost:11345/#/assetManagement/bill";
+            return "redirect:http://localhost/#/tenantMyBill/myBill";
         }
 
     }

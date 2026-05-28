@@ -24,6 +24,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.view.RedirectView;
+
 import javax.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.Map;
@@ -142,32 +144,47 @@ public class AliPayController extends BaseController {
      */
     @ApiOperation("处理支付宝同步返回 (用户完成支付后浏览器跳转回的页面)")
     @GetMapping("/toSuccess")
-    public String returns(@RequestParam("out_trade_no") String outTradeNo, ModelMap modelMap) {
+    public RedirectView  returns(@RequestParam("out_trade_no") String outTradeNo, ModelMap modelMap) {
         // 1. 查询支付宝该笔订单的支付状态
         String queryResult = payUtil.query(outTradeNo);
         log.debug("支付宝查询结果: {}", queryResult);
-
+        // 定义目标地址
+        String targetUrl = "http://localhost:80/#/tenantMyBill/myBill";
         // 2. 解析结果
         JSONObject jsonObject = JSONObject.parseObject(queryResult);
         Object responseObj = jsonObject.get("alipay_trade_query_response");
         if (!(responseObj instanceof Map)) {
             log.error("解析支付宝查询结果失败，响应体格式异常: {}", queryResult);
-            return "redirect:http://localhost:11345/#/assetManagement/bill";
+            return new RedirectView(targetUrl);
         }
         Map<String, Object> responseMap = (Map<String, Object>) responseObj;
         log.debug("解析后的响应 Map: {}", responseMap);
 
         Object tradeStatus = responseMap.get("trade_status");
 
+
+
+
         // 3. 根据状态决定跳转
         if ("TRADE_SUCCESS".equals(tradeStatus) || "TRADE_FINISHED".equals(tradeStatus)) {
             log.info("订单 {} 支付成功 (同步返回)", outTradeNo);
             // 注意：这里不执行数据库更新，因为同步返回可能被用户中断或伪造。
             modelMap.addAttribute("outTradeNo", outTradeNo);
-            return "redirect:http://localhost/#/tenantMyBill/myBill";
+            Long billId = Long.valueOf(outTradeNo); // 将 out_trade_no 转换为 Long 类型的 bill_id
+            Bill dbBill = billService.getById(billId); // 修改：直接根据 bill_id 查询
+
+
+
+            // 7. 更新订单状态
+            Bill updateBill = new Bill();
+            updateBill.setBillId(dbBill.getBillId());
+            updateBill.setStatus("1"); // 假设 '1' 是已支付状态
+            boolean updateSuccess = billService.updateById(updateBill);
+
+            return new RedirectView(targetUrl);
         } else {
             log.info("订单 {} 支付未成功 (同步返回), 状态: {}", outTradeNo, tradeStatus);
-            return "redirect:http://localhost/#/tenantMyBill/myBill";
+            return new RedirectView(targetUrl);
         }
 
     }
